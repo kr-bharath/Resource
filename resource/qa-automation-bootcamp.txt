@@ -1,0 +1,3706 @@
+---
+
+## **DAY 2: PYTHON FOR QA AUTOMATION - PRODUCTION GRADE**
+
+### **Morning Session (4 hours): Python Fundamentals for SDET**
+
+#### **Module 2.1: Python Basics - The Right Way (45 mins)**
+
+**Why Python for QA:**
+- Clean, readable syntax (crucial for test maintenance)
+- Rich ecosystem (pytest, requests, selenium, playwright)
+- Excellent for API testing and data validation
+- Preferred by 60% of Indian IT companies for backend testing
+
+**Setting Up (5 mins):**
+```bash
+# Create virtual environment (isolate project dependencies)
+python -m venv qa_automation_env
+
+# Activate (Windows)
+qa_automation_env\Scripts\activate
+
+# Activate (Mac/Linux)
+source qa_automation_env/bin/activate
+
+# Install essential packages
+pip install pytest requests playwright pandas openpyxl
+```
+
+**Variables and Data Types:**
+```python
+# Python uses dynamic typing (no need to declare types)
+test_url = "https://api.example.com/v1"  # str
+response_code = 200  # int
+response_time = 1.234  # float
+is_passed = True  # bool
+test_data = None  # NoneType
+
+# Type hints (recommended for production code)
+def validate_response(status_code: int, expected: int) -> bool:
+    return status_code == expected
+
+# Multiple assignment
+username, password, role = "testuser", "Pass123!", "admin"
+
+# String operations (critical for assertions)
+api_endpoint = "/users/login"
+full_url = test_url + api_endpoint  # Concatenation
+email = "  TEST@Example.com  "
+clean_email = email.strip().lower()  # "test@example.com"
+
+# F-strings (modern, readable - use this!)
+test_name = "Login API Test"
+status = "PASSED"
+print(f"✓ {test_name}: {status}")  # ✓ Login API Test: PASSED
+
+# Multi-line strings (for test descriptions)
+test_description = """
+Test Case: TC_001
+Description: Validate user login with valid credentials
+Expected: 200 status code with auth token
+"""
+```
+
+**Data Structures - The QA Arsenal:**
+
+```python
+# 1. LISTS - Ordered, mutable collections
+test_cases = ["login", "logout", "purchase", "refund"]
+test_cases.append("search")  # Add item
+test_cases.remove("logout")  # Remove item
+first_test = test_cases[0]  # Access by index
+last_test = test_cases[-1]  # Negative indexing
+
+# Slicing (very powerful)
+first_two = test_cases[:2]  # ['login', 'logout']
+last_two = test_cases[-2:]  # Last two items
+
+# List comprehension (elegant, Pythonic)
+test_ids = [f"TC_{i:03d}" for i in range(1, 6)]
+# Result: ['TC_001', 'TC_002', 'TC_003', 'TC_004', 'TC_005']
+
+valid_emails = [email for email in email_list if "@" in email]
+
+# 2. TUPLES - Immutable lists (for constants)
+test_credentials = ("admin@test.com", "Admin123!")
+email, password = test_credentials  # Unpacking
+
+# 3. DICTIONARIES - Key-value pairs (JSON-like)
+user_data = {
+    "email": "test@example.com",
+    "password": "Test123!",
+    "first_name": "Test",
+    "last_name": "User",
+    "age": 25
+}
+
+# Accessing values
+email = user_data["email"]  # Raises KeyError if missing
+email = user_data.get("email", "default@test.com")  # Safe access
+
+# Adding/updating
+user_data["phone"] = "+91-9876543210"
+user_data.update({"role": "admin", "active": True})
+
+# Dictionary comprehension
+status_codes = {200: "OK", 400: "Bad Request", 500: "Server Error"}
+inverted = {v: k for k, v in status_codes.items()}
+
+# 4. SETS - Unique collections (for deduplication)
+all_tests = {"login", "logout", "login", "purchase"}  # {'login', 'logout', 'purchase'}
+failed_tests = {"login", "purchase"}
+passed_tests = all_tests - failed_tests  # {'logout'}
+```
+
+**Real QA Scenario - Test Data Management:**
+```python
+# Test users with different roles
+test_users = {
+    "admin": {
+        "email": "admin@company.com",
+        "password": "Admin@123",
+        "permissions": ["read", "write", "delete"]
+    },
+    "user": {
+        "email": "user@company.com",
+        "password": "User@123",
+        "permissions": ["read"]
+    },
+    "guest": {
+        "email": "guest@company.com",
+        "password": "Guest@123",
+        "permissions": []
+    }
+}
+
+# Accessing nested data
+admin_email = test_users["admin"]["email"]
+admin_perms = test_users["admin"]["permissions"]
+
+# API test data sets
+test_payloads = [
+    {"user_id": 1, "action": "login", "expected_status": 200},
+    {"user_id": 2, "action": "login", "expected_status": 200},
+    {"user_id": 999, "action": "login", "expected_status": 404},
+    {"user_id": -1, "action": "login", "expected_status": 400},
+]
+```
+
+**🎯 Practice Challenge (15 mins):**
+Create a dictionary structure for e-commerce test scenarios:
+- 5 different products with (id, name, price, stock, category)
+- 3 different discount codes (code, discount_percent, min_order_value, valid_until)
+- Function to apply discount and calculate final price
+- Function to validate if product is in stock
+
+---
+
+#### **Module 2.2: Functions & Control Flow - Building Test Logic (1 hour)**
+
+**Function Fundamentals:**
+```python
+# Basic function
+def login_user(email, password):
+    print(f"Logging in: {email}")
+    return {"status": "success", "token": "abc123"}
+
+# Default parameters (common in test utilities)
+def send_request(endpoint, method="GET", headers=None, timeout=30):
+    if headers is None:
+        headers = {"Content-Type": "application/json"}
+    # Request logic here
+    return {"status": 200, "body": {}}
+
+# Keyword arguments (improves readability)
+response = send_request(
+    endpoint="/api/users",
+    method="POST",
+    timeout=60
+)
+
+# *args and **kwargs (variable arguments)
+def log_test_result(test_name, *messages, **metadata):
+    print(f"Test: {test_name}")
+    for msg in messages:
+        print(f"  - {msg}")
+    for key, value in metadata.items():
+        print(f"  {key}: {value}")
+
+log_test_result(
+    "Login Test",
+    "User authenticated",
+    "Token generated",
+    duration=2.5,
+    browser="chrome"
+)
+
+# Lambda functions (anonymous, one-liners)
+is_valid_email = lambda email: "@" in email and "." in email
+square = lambda x: x ** 2
+
+# Higher-order functions (functions as arguments)
+emails = ["valid@test.com", "invalid", "another@test.com"]
+valid_emails = list(filter(lambda e: "@" in e, emails))
+```
+
+**Control Flow - Test Logic:**
+```python
+# Conditional statements
+def validate_status_code(actual, expected):
+    if actual == expected:
+        return "PASS"
+    elif actual >= 500:
+        return "FAIL - Server Error"
+    elif actual >= 400:
+        return "FAIL - Client Error"
+    else:
+        return "FAIL - Unexpected Response"
+
+# Ternary operator (concise)
+status = "PASS" if actual == expected else "FAIL"
+
+# Match-case (Python 3.10+ - modern switch statement)
+def handle_response(status_code):
+    match status_code:
+        case 200:
+            return "Success"
+        case 400 | 401 | 403:  # Multiple patterns
+            return "Client Error"
+        case 500 | 502 | 503:
+            return "Server Error"
+        case _:  # Default
+            return "Unknown Status"
+
+# Loops - Running test suites
+test_data = [
+    {"email": "test1@test.com", "expected": 200},
+    {"email": "test2@test.com", "expected": 200},
+    {"email": "invalid", "expected": 400},
+]
+
+for index, test in enumerate(test_data, start=1):
+    print(f"Running test {index}/{len(test_data)}")
+    # Test execution logic
+    
+# While loop with retry logic
+max_retries = 3
+attempt = 0
+success = False
+
+while attempt < max_retries and not success:
+    try:
+        # Attempt operation
+        success = True
+    except Exception:
+        attempt += 1
+        print(f"Retry {attempt}/{max_retries}")
+
+# List comprehension with conditionals
+passed_tests = [t for t in test_results if t["status"] == "passed"]
+failed_tests = [t for t in test_results if t["status"] == "failed"]
+```
+
+**Exception Handling (Critical for Test Stability):**
+```python
+# Basic try-except
+def safe_api_call(url):
+    try:
+        response = requests.get(url, timeout=10)
+        return response.json()
+    except requests.Timeout:
+        print("Request timed out")
+        return None
+    except requests.ConnectionError:
+        print("Connection failed")
+        return None
+    except ValueError:  # JSON decode error
+        print("Invalid JSON response")
+        return None
+    except Exception as e:
+        print(f"Unexpected error: {e}")
+        return None
+    finally:
+        print("Cleanup actions here")
+
+# Custom exceptions (for test framework)
+class TestDataError(Exception):
+    """Raised when test data is invalid"""
+    pass
+
+class ElementNotFoundError(Exception):
+    """Raised when page element not found"""
+    pass
+
+def validate_test_data(data):
+    if not data.get("email"):
+        raise TestDataError("Email is required")
+    if not data.get("password"):
+        raise TestDataError("Password is required")
+
+# Context managers (automatic cleanup)
+class TestSession:
+    def __enter__(self):
+        print("Setting up test session")
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        print("Cleaning up test session")
+        return False  # Don't suppress exceptions
+
+with TestSession():
+    # Test code here
+    pass  # Cleanup happens automatically
+```
+
+**Real-World Pattern - Test Data Validator:**
+```python
+def validate_user_registration_data(user_data):
+    """
+    Validates user registration payload before sending to API
+    
+    Args:
+        user_data (dict): User registration data
+        
+    Returns:
+        tuple: (bool, list) - (is_valid, error_messages)
+    """
+    errors = []
+    
+    # Email validation
+    email = user_data.get("email", "")
+    if not email:
+        errors.append("Email is required")
+    elif "@" not in email or "." not in email.split("@")[-1]:
+        errors.append("Email format is invalid")
+    
+    # Password validation
+    password = user_data.get("password", "")
+    if not password:
+        errors.append("Password is required")
+    elif len(password) < 8:
+        errors.append("Password must be at least 8 characters")
+    elif not any(c.isupper() for c in password):
+        errors.append("Password must contain uppercase letter")
+    elif not any(c.isdigit() for c in password):
+        errors.append("Password must contain digit")
+    
+    # Phone validation (Indian format)
+    phone = user_data.get("phone", "")
+    if phone:
+        phone_digits = "".join(filter(str.isdigit, phone))
+        if len(phone_digits) != 10:
+            errors.append("Phone must be 10 digits")
+    
+    # Age validation
+    age = user_data.get("age")
+    if age is not None:
+        if not isinstance(age, int):
+            errors.append("Age must be a number")
+        elif age < 18 or age > 120:
+            errors.append("Age must be between 18 and 120")
+    
+    return len(errors) == 0, errors
+
+# Usage in test
+test_user = {
+    "email": "testuser@example.com",
+    "password": "Test123!",
+    "phone": "+91-9876543210",
+    "age": 25
+}
+
+is_valid, errors = validate_user_registration_data(test_user)
+if not is_valid:
+    print("Validation failed:")
+    for error in errors:
+        print(f"  - {error}")
+```
+
+**🎯 Practice Challenge (20 mins):**
+Build a test result analyzer:
+```python
+test_results = [
+    {"name": "Login Test", "status": "passed", "duration": 2.3, "retries": 0},
+    {"name": "API Test", "status": "failed", "duration": 5.1, "retries": 2},
+    {"name": "UI Test", "status": "passed", "duration": 8.7, "retries": 1},
+    {"name": "Integration Test", "status": "skipped", "duration": 0, "retries": 0},
+]
+
+# Write functions to:
+# 1. Calculate pass rate percentage
+# 2. Find average duration of passed tests
+# 3. Get list of tests that needed retries
+# 4. Generate summary report string
+```
+
+---
+
+#### **Module 2.3: Object-Oriented Python for Test Frameworks (1 hour)**
+
+**Why OOP in Test Automation:**
+- Page Object Model (POM) requires classes
+- Test fixtures and utilities are class-based
+- pytest fixtures often use classes
+- Maintainable, reusable test code
+
+**Classes and Objects:**
+```python
+class TestUser:
+    """Represents a test user with credentials and methods"""
+    
+    # Class variable (shared by all instances)
+    default_role = "user"
+    
+    def __init__(self, email, password, role=None):
+        """Constructor - called when creating new instance"""
+        self.email = email
+        self.password = password
+        self.role = role or self.default_role
+        self.is_authenticated = False
+    
+    def authenticate(self):
+        """Simulate user authentication"""
+        print(f"Authenticating {self.email}")
+        self.is_authenticated = True
+        return {"token": "abc123", "expires_in": 3600}
+    
+    def get_profile(self):
+        """Get user profile information"""
+        if not self.is_authenticated:
+            raise Exception("User must be authenticated first")
+        return {
+            "email": self.email,
+            "role": self.role
+        }
+    
+    def __str__(self):
+        """String representation (useful for logging)"""
+        return f"TestUser(email={self.email}, role={self.role})"
+    
+    def __repr__(self):
+        """Developer-friendly representation"""
+        return f"TestUser('{self.email}', '{self.password}', '{self.role}')"
+
+# Usage
+user1 = TestUser("test@example.com", "Pass123!")
+print(user1)  # TestUser(email=test@example.com, role=user)
+
+token = user1.authenticate()
+profile = user1.get_profile()
+```
+
+**Inheritance (DRY Principle):**
+```python
+class BasePage:
+    """Base class for all page objects"""
+    
+    def __init__(self, driver):
+        self.driver = driver
+    
+    def find_element(self, locator):
+        """Common method for all pages"""
+        return self.driver.find_element(*locator)
+    
+    def click(self, locator):
+        """Common click method"""
+        element = self.find_element(locator)
+        element.click()
+    
+    def enter_text(self, locator, text):
+        """Common text entry method"""
+        element = self.find_element(locator)
+        element.clear()
+        element.send_keys(text)
+
+class LoginPage(BasePage):
+    """Login page - inherits from BasePage"""
+    
+    # Locators
+    EMAIL_INPUT = ("id", "email")
+    PASSWORD_INPUT = ("id", "password")
+    LOGIN_BUTTON = ("css", "button[type='submit']")
+    ERROR_MESSAGE = ("css", ".error-message")
+    
+    def __init__(self, driver):
+        super().__init__(driver)  # Call parent constructor
+        self.url = "https://example.com/login"
+    
+    def navigate(self):
+        """Navigate to login page"""
+        self.driver.get(self.url)
+    
+    def login(self, email, password):
+        """Perform login action"""
+        self.enter_text(self.EMAIL_INPUT, email)
+        self.enter_text(self.PASSWORD_INPUT, password)
+        self.click(self.LOGIN_BUTTON)
+    
+    def get_error_message(self):
+        """Get error message if login fails"""
+        return self.find_element(self.ERROR_MESSAGE).text
+
+class DashboardPage(BasePage):
+    """Dashboard page - also inherits from BasePage"""
+    
+    WELCOME_MESSAGE = ("css", ".welcome-message")
+    LOGOUT_BUTTON = ("css", "#logout")
+    
+    def get_welcome_text(self):
+        return self.find_element(self.WELCOME_MESSAGE).text
+    
+    def logout(self):
+        self.click(self.LOGOUT_BUTTON)
+
+# Usage in test
+# driver = webdriver.Chrome()
+# login_page = LoginPage(driver)
+# login_page.navigate()
+# login_page.login("test@test.com", "Pass123!")
+# 
+# dashboard = DashboardPage(driver)
+# welcome_text = dashboard.get_welcome_text()
+```
+
+**Properties and Decorators:**
+```python
+class APIClient:
+    """API client with authentication"""
+    
+    def __init__(self, base_url, api_key):
+        self._base_url = base_url
+        self._api_key = api_key
+        self._token = None
+        self._request_count = 0
+    
+    @property
+    def base_url(self):
+        """Getter for base_url"""
+        return self._base_url
+    
+    @property
+    def token(self):
+        """Getter for token"""
+        if not self._token:
+            raise ValueError("Not authenticated. Call authenticate() first")
+        return self._token
+    
+    @property
+    def request_count(self):
+        """Read-only property"""
+        return self._request_count
+    
+    def authenticate(self):
+        """Get authentication token"""
+        # Simulate API call
+        self._token = "Bearer abc123"
+        return self._token
+    
+    @staticmethod
+    def validate_email(email):
+        """Static method - doesn't need instance"""
+        return "@" in email and "." in email
+    
+    @classmethod
+    def from_config(cls, config):
+        """Alternative constructor (class method)"""
+        return cls(
+            base_url=config["base_url"],
+            api_key=config["api_key"]
+        )
+    
+    def __enter__(self):
+        """Context manager support"""
+        self.authenticate()
+        return self
+    
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        """Cleanup on exit"""
+        print("Cleaning up API client")
+        return False
+
+# Usage
+config = {"base_url": "https://api.example.com", "api_key": "key123"}
+client = APIClient.from_config(config)
+
+# Using context manager
+with APIClient("https://api.example.com", "key123") as client:
+    # Client is authenticated automatically
+    print(client.token)
+# Cleanup happens automatically
+```
+
+**Real-World Example - Test Data Builder Pattern:**
+```python
+from datetime import datetime, timedelta
+import random
+import string
+
+class TestUserBuilder:
+    """Builder pattern for creating test users with fluent interface"""
+    
+    def __init__(self):
+        self._email = None
+        self._password = "Test@123"
+        self._first_name = "Test"
+        self._last_name = "User"
+        self._role = "user"
+        self._age = 25
+        self._phone = None
+        self._address = {}
+    
+    def with_email(self, email):
+        self._email = email
+        return self  # Return self for chaining
+    
+    def with_random_email(self):
+        random_str = ''.join(random.choices(string.ascii_lowercase, k=8))
+        self._email = f"test_{random_str}@example.com"
+        return self
+    
+    def with_password(self, password):
+        self._password = password
+        return self
+    
+    def with_role(self, role):
+        self._role = role
+        return self
+    
+    def with_age(self, age):
+        self._age = age
+        return self
+    
+    def with_indian_phone(self):
+        self._phone = f"+91-{''.join(random.choices(string.digits, k=10))}"
+        return self
+    
+    def with_address(self, street, city, state, pincode):
+        self._address = {
+            "street": street,
+            "city": city,
+            "state": state,
+            "pincode": pincode
+        }
+        return self
+    
+    def build(self):
+        """Build the final user dictionary"""
+        if not self._email:
+            self.with_random_email()
+        
+        return {
+            "email": self._email,
+            "password": self._password,
+            "first_name": self._first_name,
+            "last_name": self._last_name,
+            "role": self._role,
+            "age": self._age,
+            "phone": self._phone,
+            "address": self._address
+        }
+
+# Usage - Fluent interface (very readable!)
+admin_user = (TestUserBuilder()
+    .with_email("admin@company.com")
+    .with_password("Admin@123")
+    .with_role("admin")
+    .with_age(30)
+    .with_indian_phone()
+    .with_address("MG Road", "Bangalore", "Karnataka", "560001")
+    .build())
+
+# Quick test user
+test_user = TestUserBuilder().with_random_email().build()
+
+# Multiple users
+test_users = [
+    TestUserBuilder().with_role("user").build() for _ in range(5)
+]
+```
+
+**🎯 Practice Challenge (25 mins):**
+Create a `TestOrder` class for e-commerce testing:
+```python
+# Requirements:
+# 1. Properties: order_id, user_email, items (list), total, status, created_at
+# 2. Methods: 
+#    - add_item(product_id, quantity, price)
+#    - remove_item(product_id)
+#    - calculate_total()
+#    - apply_discount(code, percentage)
+#    - place_order() - changes status to "placed"
+# 3. Validation: Can't place order with empty items
+# 4. String representation for logging
+```
+
+---
+
+#### **Module 2.4: File Handling & Data Processing (45 mins)**
+
+**Why This Matters:**
+- Reading test data from CSV/JSON/Excel
+- Writing test reports
+- Parsing log files
+- Configuration management
+
+**Reading and Writing Files:**
+```python
+# Reading text files
+def read_test_cases(filename):
+    """Read test cases from text file"""
+    with open(filename, 'r', encoding='utf-8') as file:
+        test_cases = [line.strip() for line in file if line.strip()]
+    return test_cases
+
+# Writing test results
+def write_test_report(filename, results):
+    """Write test results to file"""
+    with open(filename, 'w', encoding='utf-8') as file:
+        file.write("TEST EXECUTION REPORT\n")
+        file.write("=" * 50 + "\n\n")
+        
+        for result in results:
+            file.write(f"Test: {result['name']}\n")
+            file.write(f"Status: {result['status']}\n")
+            file.write(f"Duration: {result['duration']}s\n")
+            file.write("-" * 50 + "\n")
+
+# JSON handling (most common for API testing)
+import json
+
+def load_test_config(filename):
+    """Load test configuration from JSON"""
+    with open(filename, 'r') as file:
+        config = json.load(file)
+    return config
+
+def save_api_response(filename, response_data):
+    """Save API response for debugging"""
+    with open(filename, 'w') as file:
+        json.dump(response_data, file, indent=2)
+
+# CSV handling (test data management)
+import csv
+
+def read_test_data_csv(filename):
+    """Read test data from CSV"""
+    test_data = []
+    with open(filename, 'r', encoding='utf-8') as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            test_data.append(row)
+    return test_data
+
+def write_test_results_csv(filename, results):
+    """Write test results to CSV"""
+    fieldnames = ['test_name', 'status', 'duration', 'timestamp']
+    
+    with open(filename, 'w', newline='', encoding='utf-8') as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(results)
+
+# Excel handling (using pandas - very powerful)
+import pandas as pd
+
+def read_excel_test_data(filename, sheet_name='TestData'):
+    """Read test data from Excel"""
+    df = pd.read_excel(filename, sheet_name=sheet_name)
+    return df.to_dict('records')
+
+def generate_excel_report(test_results, filename):
+    """Generate Excel report with multiple sheets"""
+    df_results = pd.DataFrame(test_results)
+    
+    # Calculate summary
+    summary = {
+        'Total Tests': len(test_results),
+        'Passed': len(df_results[df_results['status'] == 'passed']),
+        'Failed': len(df_results[df_results['status'] == 'failed']),
+        'Pass Rate %': (len(df_results[df_results['status'] == 'passed']) / len(test_results)) * 100
+    }
+    df_summary = pd.DataFrame([summary])
+    
+    # Write to Excel with multiple sheets
+    with pd.ExcelWriter(filename, engine='openpyxl') as writer:
+        df_summary.to_excel(writer, sheet_name='Summary', index=False)
+        df_results.to_excel(writer, sheet_name='Detailed Results', index=False)
+```
+
+**Real-World Example - Test Data Manager:**
+```python
+import json
+import csv
+from pathlib import Path
+from datetime import datetime
+
+class TestDataManager:
+    """Manages test data across different formats"""
+    
+    def __init__(self, data_dir='test_data'):
+        self.data_dir = Path(data_dir)
+        self.data_dir.mkdir(exist_ok=True)
+    
+    def load_users(self):
+        """Load test users from JSON"""
+        filepath = self.data_dir / 'users.json'
+        if not filepath.exists():
+            return []
+        
+        with open(filepath, 'r') as f:
+            return json.load(f)
+    
+    def load_test_scenarios(self):
+        """Load test scenarios from CSV"""
+        filepath = self.data_dir / 'scenarios.csv'
+        if not filepath.exists():
+            return []
+        
+        with open(filepath, 'r') as f:
+            return list(csv.DictReader(f))
+    
+    def save_test_result(self, test_name, status, duration, error=None):
+        """Append test result to results file"""
+        filepath = self.data_dir / 'results.jsonl'  # JSON Lines format
+        
+        result = {
+            'timestamp': datetime.now().isoformat(),
+            'test_name': test_name,
+            'status': status,
+            'duration': duration,
+            'error': error
+        }
+        
+        with open(filepath, 'a') as f:
+            f.write(json.dumps(result) + '\n')
+    
+    def get_failed_tests(self):
+        """Get all failed tests from results"""
+        filepath = self.data_dir / 'results.jsonl'
+        if not filepath.exists():
+            return []
+        
+        failed_tests = []
+        with open(filepath, 'r') as f:
+            for line in f:
+                result = json.loads(line)
+                if result['status'] == 'failed':
+                    failed_tests.append(result)
+        
+        return failed_tests
+    
+    def generate_summary_report(self):
+        """Generate summary statistics"""
+        filepath = self.data_dir / 'results.jsonl'
+        if not filepath.exists():
+            return {}
+        
+        total = 0
+        passed = 0
+        failed = 0
+        total_duration = 0
+        
+        with open(filepath, 'r') as f:
+            for line in f:
+                result = json.loads(line)
+                total += 1
+                total_duration += result['duration']
+                if result['status'] == 'passed':
+                    passed += 1
+                else:
+                    failed += 1
+        
+        return {
+            'total_tests': total,
+            'passed': passed,
+            'failed': failed,
+            'pass_rate': (passed / total * 100) if total > 0 else 0,
+            'avg_duration': total_duration / total if total > 0 else 0
+        }
+
+# Usage
+data_mgr = TestDataManager()
+
+# Load test data
+users = data_mgr.load_users()
+scenarios = data_mgr.load_test_scenarios()
+
+# Save results during test execution
+data_mgr.save_test_result('Login Test', 'passed', 2.3)
+data_mgr.save_test_result('Checkout Test', 'failed', 5.1, 'Element not found')
+
+# Get report
+summary = data_mgr.generate_summary_report()
+print(f"Pass Rate: {summary['pass_rate']:.2f}%")
+```
+
+**Environment-specific Configuration:**
+```python
+import os
+from enum import Enum
+
+class Environment(Enum):
+    DEV = "dev"
+    QA = "qa"
+    STAGING = "staging"
+    PRODUCTION = "production"
+
+class Config:
+    """Configuration management for different environments"""
+    
+    CONFIGS = {
+        Environment.DEV: {
+            "base_url": "https://dev.example.com",
+            "api_url": "https://api-dev.example.com",
+            "db_host": "dev-db.example.com",
+            "timeout": 30,
+            "retries": 3
+        },
+        Environment.QA: {
+            "base_url": "https://qa.example.com",
+            "api_url": "https://api-qa.example.com",
+            "db_host": "qa-db.example.com",
+            "timeout": 60,
+            "retries": 2
+        },
+        Environment.STAGING: {
+            "base_url": "https://staging.example.com",
+            "api_url": "https://api-staging.example.com",
+            "db_host": "staging-db.example.com",
+            "timeout": 60,
+            "retries": 1
+        }
+    }
+    
+    @classmethod
+    def get_config(cls, env=None):
+        """Get configuration for specified environment"""
+        if env is None:
+            # Get from environment variable or default to QA
+            env_str = os.getenv('TEST_ENV', 'qa')
+            env = Environment(env_str)
+        
+        return cls.CONFIGS[env]
+    
+    @classmethod
+    def get_credentials(cls, role='user'):
+        """Get credentials based on role"""
+        credentials = {
+            'admin': {
+                'username': os.getenv('ADMIN_USER', 'admin@test.com'),
+                'password': os.getenv('ADMIN_PASS', 'Admin@123')
+            },
+            'user': {
+                'username': os.getenv('TEST_USER', 'user@test.com'),
+                'password': os.getenv('TEST_PASS', 'User@123')
+            }
+        }
+        return credentials.get(role)
+
+# Usage in tests
+config = Config.get_config()  # Uses TEST_ENV environment variable
+admin_creds = Config.get_credentials('admin')
+
+print(f"Testing against: {config['base_url']}")
+```
+
+**🎯 Practice Challenge (20 mins):**
+Create a test data processor:
+1. Read a CSV file with columns: test_id, test_name, expected_result, actual_result
+2. Compare expected vs actual and mark as pass/fail
+3. Generate a JSON report with summary statistics
+4. Write failed tests to a separate CSV file
+
+---
+
+### **Afternoon Session (4 hours): API Testing with Python**
+
+#### **Module 2.5: Requests Library - API Testing Foundation (1 hour)**
+
+**Why API Testing is Critical:**
+- 70% of SDET roles in India require API testing skills
+- Faster than UI testing (execute 100s of API tests in minutes)
+- Early bug detection (test backend before UI is ready)
+- Essential for microservices architecture
+
+**Setup and Basic Requests:**
+```python
+import requests
+import json
+from datetime import datetime
+
+# Base configuration
+BASE_URL = "https://jsonplaceholder.typicode.com"  # Free fake API for practice
+
+# 1. GET Request - Retrieve data
+def get_user(user_id):
+    """Fetch user by ID"""
+    url = f"{BASE_URL}/users/{user_id}"
+    response = requests.get(url)
+    
+    print(f"Status Code: {response.status_code}")
+    print(f"Headers: {response.headers['content-type']}")
+    print(f"Response Time: {response.elapsed.total_seconds()}s")
+    
+    if response.status_code == 200:
+        user_data = response.json()
+        return user_data
+    else:
+        return None
+
+# 2. POST Request - Create data
+def create_post(title, body, user_id):
+    """Create a new post"""
+    url = f"{BASE_URL}/posts"
+    
+    payload = {
+        "title": title,
+        "body": body,
+        "userId": user_id
+    }
+    
+    headers = {
+        "Content-Type": "application/json"
+    }
+    
+    response = requests.post(url, json=payload, headers=headers)
+    
+    if response.status_code == 201:
+        return response.json()
+    else:
+        raise Exception(f"Failed to create post: {response.status_code}")
+
+# 3. PUT Request - Update data
+def update_post(post_id, title, body):
+    """Update existing post"""
+    url = f"{BASE_URL}/posts/{post_id}"
+    
+    payload = {
+        "title": title,
+        "body": body,
+        "userId": 1
+    }
+    
+    response = requests.put(url, json=payload)
+    return response.json()
+
+# 4. DELETE Request - Remove data
+def delete_post(post_id):
+    """Delete a post"""
+    url = f"{BASE_URL}/posts/{post_id}"
+    response = requests.delete(url)
+    return response.status_code == 200
+
+# 5. Query Parameters
+def search_posts(user_id=None, limit=None):
+    """Search posts with query parameters"""
+    url = f"{BASE_URL}/posts"
+    
+    params = {}
+    if user_id:
+        params['userId'] = user_id
+    if limit:
+        params['_limit'] = limit
+    
+    response = requests.get(url, params=params)
+    return response.json()
+
+# 6. Authentication (Bearer Token example)
+def api_call_with_auth(endpoint, token):
+    """Make authenticated API call"""
+    url = f"{BASE_URL}/{endpoint}"
+    
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json"
+    }
+    
+    response = requests.get(url, headers=headers)
+    return response
+
+# 7. Timeout and Retry Configuration
+from requests.adapters import HTTPAdapter
+from requests.packages.urllib3.util.retry import Retry
+
+def create_session_with_retry():
+    """Create session with automatic retry logic"""
+    session = requests.Session()
+    
+    retry_strategy = Retry(
+        total=3,  # Total retry attempts
+        status_forcelist=[429, 500, 502, 503, 504],  # Retry on these status codes
+        backoff_factor=1  # Wait 1s, 2s, 4s between retries
+    )
+    
+    adapter = HTTPAdapter(max_retries=retry_strategy)
+    session.mount("http://", adapter)
+    session.mount("https://", adapter)
+    
+    return session
+
+# Usage
+session = create_session_with_retry()
+response = session.get(f"{BASE_URL}/users/1", timeout=10)
+```
+
+**Real-World API Test Class:**
+```python
+import requests
+from typing import Dict, Any, Optional
+
+class APITestClient:
+    """Production-grade API test client"""
+    
+    def __init__(self, base_url: str, timeout: int = 30):
+        self.base_url = base_url.rstrip('/')
+        self.timeout = timeout
+        self.session = requests.Session()
+        self.last_response = None
+        
+        # Set default headers
+        self.session.headers.update({
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+        })
+    
+    def set_auth_token(self, token: str):
+        """Set authorization token"""
+        self.session.headers.update({
+            "Authorization": f"Bearer {token}"
+        })
+    
+    def _make_request(self, method: str, endpoint: str, **kwargs) -> requests.Response:
+        """Internal method to make requests with logging"""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        
+        print(f"\n{'='*60}")
+        print(f"REQUEST: {method.upper()} {url}")
+        
+        if kwargs.get('json'):
+            print(f"PAYLOAD: {json.dumps(kwargs['json'], indent=2)}")
+        
+        try:
+            response = self.session.request(
+                method=method,
+                url=url,
+                timeout=self.timeout,
+                **kwargs
+            )
+            
+            self.last_response = response
+            
+            print(f"RESPONSE: {response.status_code}")
+            print(f"TIME: {response.elapsed.total_seconds():.3f}s")
+            
+            if response.headers.get('content-type', '').startswith('application/json'):
+                print(f"BODY: {json.dumps(response.json(), indent=2)}")
+            
+            return response
+            
+        except requests.exceptions.Timeout:
+            print(f"ERROR: Request timeout after {self.timeout}s")
+            raise
+        except requests.exceptions.RequestException as e:
+            print(f"ERROR: {str(e)}")
+            raise
+    
+    def get(self, endpoint: str, params: Optional[Dict] = None) -> requests.Response:
+        """GET request"""
+        return self._make_request('GET', endpoint, params=params)
+    
+    def post(self, endpoint: str, payload: Dict[str, Any]) -> requests.Response:
+        """POST request"""
+        return self._make_request('POST', endpoint, json=payload)
+    
+    def put(self, endpoint: str, payload: Dict[str, Any]) -> requests.Response:
+        """PUT request"""
+        return self._make_request('PUT', endpoint, json=payload)
+    
+    def patch(self, endpoint: str, payload: Dict[str, Any]) -> requests.Response:
+        """PATCH request"""
+        return self._make_request('PATCH', endpoint, json=payload)
+    
+    def delete(self, endpoint: str) -> requests.Response:
+        """DELETE request"""
+        return self._make_request('DELETE', endpoint)
+    
+    def assert_status_code(self, expected: int):
+        """Assert last response status code"""
+        actual = self.last_response.status_code
+        assert actual == expected, f"Expected {expected}, got {actual}"
+    
+    def assert_response_time(self, max_seconds: float):
+        """Assert response time is within limit"""
+        actual = self.last_response.elapsed.total_seconds()
+        assert actual <= max_seconds, f"Response time {actual:.3f}s exceeded limit {max_seconds}s"
+    
+    def assert_json_contains(self, key: str, value: Any = None):
+        """Assert JSON response contains key with optional value check"""
+        response_json = self.last_response.json()
+        
+        assert key in response_json, f"Key '{key}' not found in response"
+        
+        if value is not None:
+            actual_value = response_json[key]
+            assert actual_value == value, f"Expected {key}={value}, got {actual_value}"
+    
+    def get_json_value(self, key_path: str):
+        """Get value from JSON response using dot notation (e.g., 'data.user.email')"""
+        response_json = self.last_response.json()
+        keys = key_path.split('.')
+        
+        value = response_json
+        for key in keys:
+            value = value[key]
+        
+        return value
+
+# Usage Example
+client = APITestClient("https://jsonplaceholder.typicode.com")
+
+# Test: Get user by ID
+client.get("/users/1")
+client.assert_status_code(200)
+client.assert_response_time(2.0)
+client.assert_json_contains("email")
+
+email = client.get_json_value("email")
+print(f"User email: {email}")
+
+# Test: Create new post
+new_post = {
+    "title": "Test Post",
+    "body": "This is a test post",
+    "userId": 1
+}
+client.post("/posts", new_post)
+client.assert_status_code(201)
+```
+
+**Indian E-commerce API Testing Scenario (Flipkart/Amazon style):**
+```python
+class EcommerceAPITests:
+    """Real-world e-commerce API test scenarios"""
+    
+    def __init__(self):
+        self.client = APITestClient("https://api-qa.example.com")
+        self.auth_token = None
+    
+    def test_user_registration(self):
+        """TC_001: Verify user can register with valid data"""
+        payload = {
+            "email": f"test_{datetime.now().timestamp()}@example.com",
+            "password": "Test@123",
+            "first_name": "Rajesh",
+            "last_name": "Kumar",
+            "phone": "+91-9876543210",
+            "address": {
+                "street": "123, MG Road",
+                "city": "Bangalore",
+                "state": "Karnataka",
+                "pincode": "560001"
+            }
+        }
+        
+        response = self.client.post("/api/v1/users/register", payload)
+        self.client.assert_status_code(201)
+        self.client.assert_json_contains("user_id")
+        self.client.assert_json_contains("message", "Registration successful")
+        
+        # Verify email is stored correctly
+        email = self.client.get_json_value("email")
+        assert email == payload["email"]
+    
+    def test_user_login(self):
+        """TC_002: Verify user can login and receive auth token"""
+        payload = {
+            "email": "existing_user@example.com",
+            "password": "Test@123"
+        }
+        
+        response = self.client.post("/api/v1/auth/login", payload)
+        self.client.assert_status_code(200)
+        self.client.assert_json_contains("access_token")
+        self.client.assert_json_contains("token_type", "Bearer")
+        
+        # Store token for subsequent requests
+        self.auth_token = self.client.get_json_value("access_token")
+        self.client.set_auth_token(self.auth_token)
+    
+    def test_search_products(self):
+        """TC_003: Verify product search with filters"""
+        params = {
+            "q": "mobile phone",
+            "category": "electronics",
+            "min_price": 10000,
+            "max_price": 50000,
+            "brand": "Samsung",
+            "sort": "price_asc"
+        }
+        
+        response = self.client.get("/api/v1/products/search", params=params)
+        self.client.assert_status_code(200)
+        
+        products = self.client.last_response.json()["data"]
+        
+        # Verify all products are within price range
+        for product in products:
+            price = product["price"]
+            assert 10000 <= price <= 50000, f"Product {product['id']} price out of range"
+            assert product["brand"] == "Samsung", "Brand filter not working"
+    
+    def test_add_to_cart(self):
+        """TC_004: Verify adding product to cart"""
+        self.test_user_login()  # Ensure authenticated
+        
+        payload = {
+            "product_id": "PROD_12345",
+            "quantity": 2,
+            "size": "M",
+            "color": "Blue"
+        }
+        
+        response = self.client.post("/api/v1/cart/add", payload)
+        self.client.assert_status_code(200)
+        self.client.assert_json_contains("cart_id")
+        
+        # Verify cart total
+        cart_total = self.client.get_json_value("cart_total")
+        assert cart_total > 0, "Cart total should be greater than 0"
+    
+    def test_apply_coupon(self):
+        """TC_005: Verify coupon code application"""
+        payload = {
+            "cart_id": "CART_12345",
+            "coupon_code": "SAVE10"
+        }
+        
+        response = self.client.post("/api/v1/cart/apply-coupon", payload)
+        self.client.assert_status_code(200)
+        
+        discount = self.client.get_json_value("discount_amount")
+        original_total = self.client.get_json_value("original_total")
+        final_total = self.client.get_json_value("final_total")
+        
+        # Verify discount calculation
+        expected_final = original_total - discount
+        assert final_total == expected_final, "Discount calculation error"
+    
+    def test_checkout_with_cod(self):
+        """TC_006: Verify checkout with Cash on Delivery"""
+        payload = {
+            "cart_id": "CART_12345",
+            "payment_method": "COD",
+            "delivery_address_id": "ADDR_001",
+            "delivery_instructions": "Call before delivery"
+        }
+        
+        response = self.client.post("/api/v1/orders/checkout", payload)
+        self.client.assert_status_code(201)
+        self.client.assert_json_contains("order_id")
+        self.client.assert_json_contains("estimated_delivery")
+        
+        order_status = self.client.get_json_value("status")
+        assert order_status == "confirmed", "Order should be confirmed for COD"
+    
+    def test_order_status_tracking(self):
+        """TC_007: Verify order status tracking"""
+        order_id = "ORD_12345"
+        
+        response = self.client.get(f"/api/v1/orders/{order_id}/track")
+        self.client.assert_status_code(200)
+        
+        tracking = self.client.last_response.json()
+        
+        # Verify tracking timeline exists
+        assert "timeline" in tracking, "Timeline should be present"
+        assert len(tracking["timeline"]) > 0, "Timeline should have at least one event"
+        
+        # Verify current status is valid
+        valid_statuses = ["confirmed", "packed", "shipped", "out_for_delivery", "delivered"]
+        current_status = tracking["current_status"]
+        assert current_status in valid_statuses, f"Invalid status: {current_status}"
+    
+    def test_payment_gateway_integration(self):
+        """TC_008: Verify Razorpay payment initiation"""
+        payload = {
+            "order_id": "ORD_12345",
+            "amount": 15999.00,
+            "currency": "INR",
+            "payment_method": "UPI"
+        }
+        
+        response = self.client.post("/api/v1/payments/initiate", payload)
+        self.client.assert_status_code(200)
+        self.client.assert_json_contains("payment_id")
+        self.client.assert_json_contains("razorpay_order_id")
+        
+        # Verify amount matches
+        payment_amount = self.client.get_json_value("amount")
+        assert payment_amount == 1599900, "Amount should be in paise (15999 * 100)"
+    
+    def test_api_rate_limiting(self):
+        """TC_009: Verify API rate limiting"""
+        # Make rapid requests to trigger rate limit
+        for i in range(150):  # Assuming limit is 100/minute
+            try:
+                self.client.get("/api/v1/products")
+                if i > 100:
+                    # Should have hit rate limit by now
+                    pass
+            except Exception:
+                pass
+        
+        # Verify rate limit response
+        if self.client.last_response.status_code == 429:
+            assert "Retry-After" in self.client.last_response.headers
+            print("✓ Rate limiting working correctly")
+    
+    def test_negative_invalid_auth_token(self):
+        """TC_010: Verify invalid auth token is rejected"""
+        self.client.set_auth_token("invalid_token_123")
+        
+        response = self.client.get("/api/v1/cart")
+        self.client.assert_status_code(401)
+        self.client.assert_json_contains("error", "Invalid or expired token")
+
+# Run tests
+tests = EcommerceAPITests()
+tests.test_user_registration()
+tests.test_user_login()
+tests.test_search_products()
+tests.test_add_to_cart()
+tests.test_apply_coupon()
+tests.test_checkout_with_cod()
+tests.test_order_status_tracking()
+tests.test_payment_gateway_integration()
+tests.test_negative_invalid_auth_token()
+```
+
+**🎯 Practice Challenge (30 mins):**
+Build an API test suite for a weather API:
+1. Test GET /weather endpoint with city parameter
+2. Test invalid city returns 404
+3. Test response contains temperature, humidity, description
+4. Test response time is under 2 seconds
+5. Test concurrent requests (make 5 simultaneous API calls)
+
+---
+
+#### **Module 2.6: Pytest Framework - Industry Standard (1.5 hours)**
+
+**Why Pytest:**
+- Most popular Python testing framework (used by 80%+ companies)
+- Rich plugin ecosystem
+- Parallel execution support
+- Excellent reporting
+- Easy to learn, powerful features
+
+**Installation and Setup:**
+```bash
+pip install pytest pytest-html pytest-xdist pytest-timeout allure-pytest
+```
+
+**Basic Pytest Structure:**
+```python
+# test_basic_examples.py
+
+def test_simple_assertion():
+    """Most basic test"""
+    assert 1 + 1 == 2
+
+def test_string_operations():
+    """Test string methods"""
+    text = "hello world"
+    assert text.startswith("hello")
+    assert "world" in text
+    assert text.upper() == "HELLO WORLD"
+
+def test_list_operations():
+    """Test list operations"""
+    numbers = [1, 2, 3, 4, 5]
+    assert len(numbers) == 5
+    assert 3 in numbers
+    assert numbers[0] == 1
+    assert sum(numbers) == 15
+
+# Running tests:
+# pytest test_basic_examples.py -v
+# pytest test_basic_examples.py::test_simple_assertion  # Run specific test
+# pytest -k "string"  # Run tests matching pattern
+```
+
+**Pytest Fixtures - Setup and Teardown:**
+```python
+# conftest.py - Shared fixtures across all tests
+import pytest
+import requests
+
+@pytest.fixture
+def api_client():
+    """Fixture providing API client"""
+    client = APITestClient("https://jsonplaceholder.typicode.com")
+    yield client  # Test runs here
+    # Teardown code after yield
+    print("\nCleaning up API client")
+
+@pytest.fixture(scope="session")
+def base_config():
+    """Session-scoped fixture (runs once for all tests)"""
+    return {
+        "base_url": "https://api-qa.example.com",
+        "timeout": 30,
+        "retry_count": 3
+    }
+
+@pytest.fixture
+def test_user():
+    """Fixture providing test user data"""
+    return {
+        "email": "test@example.com",
+        "password": "Test@123",
+        "role": "user"
+    }
+
+@pytest.fixture
+def authenticated_client(api_client, test_user):
+    """Fixture with authentication (uses other fixtures)"""
+    # Login
+    response = api_client.post("/auth/login", test_user)
+    token = response.json()["access_token"]
+    api_client.set_auth_token(token)
+    
+    yield api_client
+    
+    # Logout
+    api_client.post("/auth/logout", {})
+
+# test_with_fixtures.py
+def test_get_user_profile(authenticated_client):
+    """Test using authenticated client fixture"""
+    response = authenticated_client.get("/api/v1/profile")
+    assert response.status_code == 200
+    assert "email" in response.json()
+
+def test_update_profile(authenticated_client):
+    """Another test using same fixture"""
+    payload = {"first_name": "Updated Name"}
+    response = authenticated_client.put("/api/v1/profile", payload)
+    assert response.status_code == 200
+```
+
+**Parametrized Tests (Data-Driven Testing):**
+```python
+import pytest
+
+@pytest.mark.parametrize("email,password,expected_status", [
+    ("valid@test.com", "Valid@123", 200),
+    ("invalid@", "Valid@123", 400),
+    ("", "Valid@123", 400),
+    ("valid@test.com", "", 400),
+    ("valid@test.com", "short", 400),
+])
+def test_login_validation(api_client, email, password, expected_status):
+    """Test login with multiple data sets"""
+    payload = {"email": email, "password": password}
+    response = api_client.post("/auth/login", payload)
+    assert response.status_code == expected_status
+
+# Multiple parameters separately
+@pytest.mark.parametrize("role", ["admin", "user", "guest"])
+@pytest.mark.parametrize("action", ["read", "write", "delete"])
+def test_permissions(role, action):
+    """Tests all combinations: 3 roles × 3 actions = 9 tests"""
+    result = check_permission(role, action)
+    # Assertions based on role and action
+    if role == "admin":
+        assert result == True
+    elif role == "guest" and action in ["write", "delete"]:
+        assert result == False
+
+# Parametrize from external data
+test_data = [
+    {"user_id": 1, "expected_name": "Leanne Graham"},
+    {"user_id": 2, "expected_name": "Ervin Howell"},
+    {"user_id": 3, "expected_name": "Clementine Bauch"},
+]
+
+@pytest.mark.parametrize("test_case", test_data)
+def test_user_names(api_client, test_case):
+    """Test multiple users from data list"""
+    response = api_client.get(f"/users/{test_case['user_id']}")
+    assert response.json()["name"] == test_case["expected_name"]
+```
+
+**Pytest Markers (Test Organization):**
+```python
+import pytest
+
+@pytest.mark.smoke
+def test_homepage_loads():
+    """Critical smoke test"""
+    pass
+
+@pytest.mark.regression
+def test_detailed_functionality():
+    """Detailed regression test"""
+    pass
+
+@pytest.mark.slow
+def test_large_data_processing():
+    """Test that takes long time"""
+    pass
+
+@pytest.mark.skip(reason="Feature not implemented yet")
+def test_new_feature():
+    """Skip this test"""
+    pass
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Unix-only test")
+def test_unix_specific():
+    """Conditional skip"""
+    pass
+
+@pytest.mark.xfail(reason="Known bug JIRA-123")
+def test_with_known_bug():
+    """Expected to fail"""
+    pass
+
+# Running specific markers:
+# pytest -m smoke  # Run only smoke tests
+# pytest -m "not slow"  # Run all except slow tests
+# pytest -m "smoke or regression"  # Run smoke OR regression
+```
+
+**Real-World Pytest Test Suite:**
+```python
+# conftest.py
+import pytest
+from api_client import APITestClient
+from datetime import datetime
+
+@pytest.fixture(scope="session")
+def test_config():
+    """Test configuration"""
+    return {
+        "base_url": "https://api-qa.example.com",
+        "timeout": 30
+    }
+
+@pytest.fixture
+def api_client(test_config):
+    """API client fixture"""
+    client = APITestClient(test_config["base_url"], test_config["timeout"])
+    yield client
+    # Cleanup if needed
+
+@pytest.fixture
+def random_user_data():
+    """Generate random user data for each test"""
+    timestamp = datetime.now().timestamp()
+    return {
+        "email": f"test_{timestamp}@example.com",
+        "password": "Test@123",
+        "first_name": "Test",
+        "last_name": "User",
+        "phone": "+91-9876543210"
+    }
+
+@pytest.fixture
+def registered_user(api_client, random_user_data):
+    """Fixture that registers a user and returns user data"""
+    response = api_client.post("/api/v1/users/register", random_user_data)
+    assert response.status_code == 201
+    
+    user_data = response.json()
+    user_data["password"] = random_user_data["password"]  # Add password for login
+    
+    yield user_data
+    
+    # Cleanup: Delete user after test
+    user_id = user_data["user_id"]
+    api_client.delete(f"/api/v1/users/{user_id}")
+
+# test_user_api.py
+import pytest
+
+class TestUserRegistration:
+    """Test suite for user registration"""
+    
+    @pytest.mark.smoke
+    def test_register_with_valid_data(self, api_client, random_user_data):
+        """TC_001: Verify user can register with valid data"""
+        response = api_client.post("/api/v1/users/register", random_user_data)
+        
+        assert response.status_code == 201
+        assert "user_id" in response.json()
+        assert response.json()["email"] == random_user_data["email"]
+    
+    @pytest.mark.parametrize("field", ["email", "password", "first_name", "last_name"])
+    def test_register_missing_required_field(self, api_client, random_user_data, field):
+        """TC_002: Verify registration fails if required field missing"""
+        payload = random_user_data.copy()
+        del payload[field]
+        
+        response = api_client.post("/api/v1/users/register", payload)
+        
+        assert response.status_code == 400
+        assert field in response.json()["error"].lower()
+    
+    @pytest.mark.parametrize("email", [
+        "invalid",
+        "@test.com",
+        "test@",
+        "test..user@test.com",
+        ""
+    ])
+    def test_register_invalid_email_format(self, api_client, random_user_data, email):
+        """TC_003: Verify email validation"""
+        payload = random_user_data.copy()
+        payload["email"] = email
+        
+        response = api_client.post("/api/v1/users/register", payload)
+        assert response.status_code == 400
+    
+    def test_register_duplicate_email(self, api_client, registered_user):
+        """TC_004: Verify duplicate email is rejected"""
+        duplicate_payload = {
+            "email": registered_user["email"],  # Same email as registered_user
+            "password": "Different@123",
+            "first_name": "Different",
+            "last_name": "User"
+        }
+        
+        response = api_client.post("/api/v1/users/register", duplicate_payload)
+        
+        assert response.status_code == 409
+        assert "already exists" in response.json()["error"].lower()
+
+class TestUserAuthentication:
+    """Test suite for authentication"""
+    
+    @pytest.mark.smoke
+    def test_login_with_valid_credentials(self, api_client, registered_user):
+        """TC_005: Verify user can login"""
+        payload = {
+            "email": registered_user["email"],
+            "password": registered_user["password"]
+        }
+        
+        response = api_client.post("/api/v1/auth/login", payload)
+        
+        assert response.status_code == 200
+        assert "access_token" in response.json()
+        assert response.json()["token_type"] == "Bearer"
+    
+    @pytest.mark.parametrize("email,password,expected_error", [
+        ("wrong@test.com", "Test@123", "Invalid credentials"),
+        ("test@test.com", "WrongPass", "Invalid credentials"),
+        ("", "Test@123", "Email is required"),
+        ("test@test.com", "", "Password is required"),
+    ])
+    def test_login_invalid_credentials(self, api_client, email, password, expected_error):
+        """TC_006: Verify login with invalid credentials"""
+        payload = {"email": email, "password": password}
+        response = api_client.post("/api/v1/auth/login", payload)
+        
+        assert response.status_code in [400, 401]
+        assert expected_error.lower() in response.json()["error"].lower()
+    
+    @pytest.mark.security
+    def test_login_rate_limiting(self, api_client, random_user_data):
+        """TC_007: Verify login rate limiting (security)"""
+        payload = {
+            "email": "attacker@test.com",
+            "password": "wrong_password"
+        }
+        
+        # Attempt multiple failed logins
+        for i in range(6):
+            response = api_client.post("/api/v1/auth/login", payload)
+            if i < 5:
+                assert response.status_code == 401
+            else:
+                # 6th attempt should be rate limited
+                assert response.status_code == 429
+                assert "too many" in response.json()["error"].lower()
+
+class TestUserProfile:
+    """Test suite for user profile operations"""
+    
+    @pytest.fixture
+    def authenticated_client(self, api_client, registered_user):
+        """Setup authenticated client"""
+        login_response = api_client.post("/api/v1/auth/login", {
+            "email": registered_user["email"],
+            "password": registered_user["password"]
+        })
+        token = login_response.json()["access_token"]
+        api_client.set_auth_token(token)
+        return api_client
+    
+    def test_get_own_profile(self, authenticated_client, registered_user):
+        """TC_008: Verify user can view own profile"""
+        response = authenticated_client.get("/api/v1/profile")
+        
+        assert response.status_code == 200
+        assert response.json()["email"] == registered_user["email"]
+    
+    def test_update_profile(self, authenticated_client):
+        """TC_009: Verify user can update profile"""
+        payload = {
+            "first_name": "Updated",
+            "last_name": "Name"
+        }
+        
+        response = authenticated_client.put("/api/v1/profile", payload)
+        
+        assert response.status_code == 200
+        assert response.json()["first_name"] == "Updated"
+        assert response.json()["last_name"] == "Name"
+    
+    def test_get_profile_without_auth(self, api_client):
+        """TC_010: Verify unauthenticated access is blocked"""
+        response = api_client.get("/api/v1/profile")
+        assert response.status_code == 401
+
+# Running tests:
+# pytest -v  # Verbose output
+# pytest -v -m smoke  # Run only smoke tests
+# pytest -v -k "register"  # Run tests with "register" in name
+# pytest -n 4  # Run in parallel with 4 workers
+# pytest --html=report.html  # Generate HTML report
+```
+
+**Pytest Hooks and Advanced Features:**
+```python
+# conftest.py
+
+import pytest
+import logging
+
+def pytest_configure(config):
+    """Called after command line options have been parsed"""
+    logging.info("Test session starting")
+
+def pytest_collection_modifyitems(config, items):
+    """Modify test items after collection"""
+    for item in items:
+        # Add 'api' marker to all tests in test_api.py
+        if "test_api" in item.nodeid:
+            item.add_marker(pytest.mark.api)
+
+@pytest.hookimpl(tryfirst=True, hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    """Hook to capture test results"""
+    outcome = yield
+    report = outcome.get_result()
+    
+    if report.when == "call":
+        if report.failed:
+            # Take screenshot on failure
+            print(f"\n❌ Test {item.name} failed")
+        elif report.passed:
+            print(f"\n✅ Test {item.name} passed")
+
+@pytest.fixture(autouse=True)
+def log_test_name(request):
+    """Automatically log test name before each test"""
+    print(f"\n{'='*60}")
+    print(f"Running: {request.node.name}")
+    print(f"{'='*60}")
+```
+
+**🎯 Practice Challenge (40 mins):**
+Build a complete pytest test suite:
+1. Create conftest.py with API client fixture
+2. Write 5 test cases for user management (CRUD operations)
+3. Use parametrize for testing multiple invalid inputs
+4. Add markers for smoke, regression, and security tests
+5. Generate HTML report
+
+---
+
+### **Evening Session (2 hours): Hands-on Python Project**
+
+**🎯 PROJECT: E-commerce API Test Automation Suite**
+
+Build a complete test automation framework:
+
+```python
+# Project Structure:
+# api_automation/
+# ├── config/
+# │   └── config.py
+# ├── utils/
+# │   ├── api_client.py
+# │   ├── test_data_builder.py
+# │   └── report_generator.py
+# ├── tests/
+# │   ├── conftest.py
+# │   ├── test_user.py
+# │   ├── test_product.py
+# │   └── test_order.py
+# ├── test_data/
+# │   ├── users.json
+# │   └── products.csv
+# ├── reports/
+# └── pytest.ini
+
+# config/config.py
+import os
+from enum import Enum
+
+class Environment(Enum):
+    QA = "qa"
+    STAGING = "staging"
+
+class Config:
+    ENVIRONMENTS = {
+        Environment.QA: {
+            "base_url": "https://api-qa.ecommerce.com",
+            "timeout": 30
+        },
+        Environment.STAGING: {
+            "base_url": "https://api-staging.ecommerce.com",
+            "timeout": 60
+        }
+    }
+    
+    @classmethod
+    def get_env(cls):
+        env_str = os.getenv("TEST_ENV", "qa")
+        return cls.ENVIRONMENTS[Environment(env_str)]
+
+# utils/api_client.py
+# (Use the APITestClient class we created earlier)
+
+# utils/test_data_builder.py
+from datetime import datetime
+import random
+import string
+
+class UserBuilder:
+    @staticmethod
+    def random_user():
+        timestamp = datetime.now().timestamp()
+        return {
+            "email": f"test_{timestamp}@example.com",
+            "password": "Test@123",
+            "first_name": "Test",
+            "last_name": "User",
+            "phone": f"+91-{random.randint(7000000000, 9999999999)}"
+        }
+    
+    @staticmethod
+    def admin_user():
+        return {
+            "email": "admin@example.com",
+            "password": "Admin@123",
+            "role": "admin"
+        }
+
+class ProductBuilder:
+    @staticmethod
+    def random_product():
+        return {
+            "name": f"Test Product {random.randint(1000, 9999)}",
+            "description": "Test product description",
+            "price": round(random.uniform(100, 10000), 2),
+            "category": random.choice(["Electronics", "Clothing", "Books"]),
+            "stock": random.randint(0, 100)
+        }
+
+# tests/conftest.py
+import pytest
+from config.config import Config
+from utils.api_client import APITestClient
+from utils.test_data_builder import UserBuilder
+
+@pytest.fixture(scope="session")
+def test_config():
+    return Config.get_env()
+
+@pytest.fixture
+def api_client(test_config):
+    client = APITestClient(test_config["base_url"], test_config["timeout"])
+    yield client
+
+@pytest.fixture
+def random_user():
+    return UserBuilder.random_user()
+
+@pytest.fixture
+def registered_user(api_client, random_user):
+    response = api_client.post("/api/v1/users/register", random_user)
+    user_data = response.json()
+    user_data["password"] = random_user["password"]
+    yield user_data
+    # Cleanup
+    api_client.delete(f"/api/v1/users/{user_data['user_id']}")
+
+@pytest.fixture
+def authenticated_client(api_client, registered_user):
+    response = api_client.post("/api/v1/auth/login", {
+        "email": registered_user["email"],
+        "password": registered_user["password"]
+    })
+    token = response.json()["access_token"]
+    api_client.set_auth_token(token)
+    return api_client
+
+# tests/test_user.py
+# (Use the test cases we wrote earlier)
+
+# pytest.ini
+[pytest]
+markers =
+    smoke: Smoke tests (critical functionality)
+    regression: Regression tests (full suite)
+    security: Security-related tests
+    slow: Tests that take long time
+    
+addopts = 
+    -v
+    --strict-markers
+    --html=reports/report.html
+    --self-contained-html
+    
+testpaths = tests
+python_files = test_*.py
+python_classes = Test*
+python_functions = test_*
+```
+
+**Your Assignment:**
+1. Implement the complete project structure
+2. Add 10 comprehensive test cases
+3. Use fixtures effectively
+4. Implement data-driven testing
+5. Generate reports
+6. Add logging
+7. Handle errors gracefully
+
+---
+
+## **End of Day 2 Checkpoint:**
+
+You should now be able to:
+- [ ] Write Python functions and classes confidently
+- [ ] Work with lists, dictionaries, and comprehensions
+- [ ] Handle files (CSV, JSON, Excel)
+- [ ] Make API calls using requests library
+- [ ] Write pytest test cases with fixtures
+- [ ] Use parametrize for data-driven testing
+- [ ] Organize tests with markers
+- [ ] Build a complete API test automation framework
+
+**Self-Assessment:**
+1. Write a function that reads user data from JSON, validates it, and returns only valid users
+2. Create a pytest test that calls an API 5 times with different data using parametrize
+3. Explain when to use class-level vs function-level fixtures
+
+---
+
+## **DAY 3: ADVANCED TOPICS & FRAMEWORK INTEGRATION**
+
+### **Morning Session (4 hours): Advanced JavaScript & TypeScript**
+
+#### **Module 3.1: TypeScript for Test Automation (1 hour)**
+
+**Why TypeScript in QA:**
+- 90% of modern test frameworks (Playwright, Cypress with TS) use TypeScript
+- Better code completion in IDEs
+- Catch errors before runtime
+- Excellent for large test suites
+- Required by most product companies
+
+**Setup:**
+```bash
+npm install -D typescript @types/node
+npx tsc --init  # Creates tsconfig.json
+```
+
+**TypeScript Basics for QA:**
+```typescript
+// Basic type annotations
+let testName: string = "Login Test";
+let testId: number = 1;
+let isPassed: boolean = true;
+
+// Arrays with types
+let testCases: string[] = ["login", "logout", "purchase"];
+let testIds: number[] = [1, 2, 3, 4, 5];
+
+// Object types (interfaces)
+interface TestUser {
+  email: string;
+  password: string;
+  role: 'admin' | 'user' | 'guest';  // Union type (only these values allowed)
+  age?: number;  // Optional property
+}
+
+const testUser: TestUser = {
+  email: "test@example.com",
+  password: "Test@123",
+  role: "user"
+  // age is optional, can be omitted
+};
+
+// Function with types
+function validateEmail(email: string): boolean {
+  return email.includes("@");
+}
+
+// Arrow function with types
+const calculateTotal = (price: number, quantity: number): number => {
+  return price * quantity;
+};
+
+// Function with optional and default parameters
+function createUser(
+  email: string,
+  password: string,
+  role: string = "user",
+  age?: number
+): TestUser {
+  return { email, password, role: role as 'admin' | 'user' | 'guest', age };
+}
+
+// Async functions
+async function loginUser(email: string, password: string): Promise<string> {
+  // Returns promise that resolves to string (token)
+  return "auth_token_123";
+}
+
+// Type aliases (for complex types)
+type TestResult = {
+  testName: string;
+  status: 'passed' | 'failed' | 'skipped';
+  duration: number;
+  error?: string;
+};
+
+type APIResponse<T> = {
+  status: number;
+  data: T;
+  message: string;
+};
+
+// Using generic types
+const userResponse: APIResponse<TestUser> = {
+  status: 200,
+  data: {
+    email: "test@test.com",
+    password: "Test@123",
+    role: "user"
+  },
+  message: "User fetched successfully"
+};
+
+// Arrays of objects
+const testResults: TestResult[] = [
+  { testName: "Login", status: "passed", duration: 2.5 },
+  { testName: "Checkout", status: "failed", duration: 5.1, error: "Element not found" }
+];
+```
+
+**Classes in TypeScript (Page Object Model):**
+```typescript
+// Base page class
+abstract class BasePage {
+  protected page: any;  // Playwright Page object
+  
+  constructor(page: any) {
+    this.page = page;
+  }
+  
+  async navigate(url: string): Promise<void> {
+    await this.page.goto(url);
+  }
+  
+  async clickElement(selector: string): Promise<void> {
+    await this.page.click(selector);
+  }
+  
+  async fillInput(selector: string, text: string): Promise<void> {
+    await this.page.fill(selector, text);
+  }
+  
+  // Abstract method (must be implemented by child classes)
+  abstract getPageTitle(): Promise<string>;
+}
+
+// Login page class
+class LoginPage extends BasePage {
+  // Private properties (locators)
+  private readonly emailInput = '#email';
+  private readonly passwordInput = '#password';
+  private readonly loginButton = 'button[type="submit"]';
+  private readonly errorMessage = '.error-message';
+  
+  constructor(page: any) {
+    super(page);
+  }
+  
+  async login(email: string, password: string): Promise<void> {
+    await this.fillInput(this.emailInput, email);
+    await this.fillInput(this.passwordInput, password);
+    await this.clickElement(this.loginButton);
+  }
+  
+  async getErrorMessage(): Promise<string> {
+    return await this.page.textContent(this.errorMessage);
+  }
+  
+  async getPageTitle(): Promise<string> {
+    return await this.page.title();
+  }
+}
+
+// Using the page object
+async function testLogin(page: any) {
+  const loginPage = new LoginPage(page);
+  await loginPage.navigate('https://example.com/login');
+  await loginPage.login('test@test.com', 'Test@123');
+  
+  const title = await loginPage.getPageTitle();
+  console.log(`Page title: ${title}`);
+}
+```
+
+**Advanced Types for Test Automation:**
+```typescript
+// Utility types
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  inStock: boolean;
+  category: string;
+}
+
+// Partial - makes all properties optional
+type PartialProduct = Partial<Product>;
+const update: PartialProduct = { price: 99.99 };  // Only price updated
+
+// Required - makes all properties required
+type RequiredProduct = Required<Product>;
+
+// Pick - select specific properties
+type ProductSummary = Pick<Product, 'id' | 'name' | 'price'>;
+const summary: ProductSummary = { id: 1, name: "Phone", price: 999 };
+
+// Omit - exclude specific properties
+type ProductWithoutId = Omit<Product, 'id'>;
+const newProduct: ProductWithoutId = {
+  name: "Laptop",
+  price: 1999,
+  inStock: true,
+  category: "Electronics"
+};
+
+// Record - create object type with specific keys and value types
+type TestStatus = 'passed' | 'failed' | 'skipped';
+type TestResults = Record<string, TestStatus>;
+
+const results: TestResults = {
+  "Login Test": "passed",
+  "Checkout Test": "failed",
+  "Search Test": "passed"
+};
+
+// Generics (reusable types)
+class APIClient<T> {
+  private baseUrl: string;
+  
+  constructor(baseUrl: string) {
+    this.baseUrl = baseUrl;
+  }
+  
+  async get(endpoint: string): Promise<T> {
+    const response = await fetch(`${this.baseUrl}${endpoint}`);
+    return response.json() as Promise<T>;
+  }
+  
+  async post(endpoint: string, data: T): Promise<T> {
+    const response = await fetch(`${this.baseUrl}${endpoint}`, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    return response.json() as Promise<T>;
+  }
+}
+
+// Usage with specific types
+interface User {
+  id: number;
+  email: string;
+  name: string;
+}
+
+const userClient = new APIClient<User>('https://api.example.com');
+const user = await userClient.get('/users/1');  // user is typed as User
+console.log(user.email);  // TypeScript knows this property exists
+```
+
+**Real-World Playwright TypeScript Pattern:**
+```typescript
+// playwright.config.ts
+import { PlaywrightTestConfig } from '@playwright/test';
+
+const config: PlaywrightTestConfig = {
+  testDir: './tests',
+  timeout: 30000,
+  retries: 2,
+  use: {
+    baseURL: 'https://example.com',
+    headless: true,
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'Chrome',
+      use: { browserName: 'chromium' },
+    },
+    {
+      name: 'Firefox',
+      use: { browserName: 'firefox' },
+    },
+  ],
+};
+
+export default config;
+
+// pages/LoginPage.ts
+import { Page, Locator } from '@playwright/test';
+
+export class LoginPage {
+  readonly page: Page;
+  readonly emailInput: Locator;
+  readonly passwordInput: Locator;
+  readonly loginButton: Locator;
+  readonly errorMessage: Locator;
+  
+  constructor(page: Page) {
+    this.page = page;
+    this.emailInput = page.locator('#email');
+    this.passwordInput = page.locator('#password');
+    this.loginButton = page.locator('button[type="submit"]');
+    this.errorMessage = page.locator('.error-message');
+  }
+  
+  async navigate(): Promise<void> {
+    await this.page.goto('/login');
+  }
+  
+  async login(email: string, password: string): Promise<void> {
+    await this.emailInput.fill(email);
+    await this.passwordInput.fill(password);
+    await this.loginButton.click();
+  }
+  
+  async getErrorText(): Promise<string | null> {
+    if (await this.errorMessage.isVisible()) {
+      return await this.errorMessage.textContent();
+    }
+    return null;
+  }
+  
+  async isLoggedIn(): Promise<boolean> {
+    await this.page.waitForURL('**/dashboard', { timeout: 5000 });
+    return this.page.url().includes('/dashboard');
+  }
+}
+
+// tests/login.spec.ts
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
+
+test.describe('Login Tests', () => {
+  let loginPage: LoginPage;
+  
+  test.beforeEach(async ({ page }) => {
+    loginPage = new LoginPage(page);
+    await loginPage.navigate();
+  });
+  
+  test('should login with valid credentials', async () => {
+    await loginPage.login('test@example.com', 'Test@123');
+    
+    const isLoggedIn = await loginPage.isLoggedIn();
+    expect(isLoggedIn).toBeTruthy();
+  });
+  
+  test('should show error with invalid credentials', async () => {
+    await loginPage.login('invalid@example.com', 'wrong');
+    
+    const errorText = await loginPage.getErrorText();
+    expect(errorText).toContain('Invalid credentials');
+  });
+  
+  test.describe('Input validation', () => {
+    const testCases = [
+      { email: '', password: 'Test@123', expectedError: 'Email is required' },
+      { email: 'test@test.com', password: '', expectedError: 'Password is required' },
+      { email: 'invalid', password: 'Test@123', expectedError: 'Invalid email format' },
+    ];
+    
+    testCases.forEach(({ email, password, expectedError }) => {
+      test(`should show error: ${expectedError}`, async () => {
+        await loginPage.login(email, password);
+        
+        const errorText = await loginPage.getErrorText();
+        expect(errorText).toContain(expectedError);
+      });
+    });
+  });
+});
+```
+
+**🎯 Practice Challenge (20 mins):**
+Convert this JavaScript code to TypeScript with proper types:
+```javascript
+// Convert this to TypeScript
+function createOrder(userId, items, shippingAddress) {
+  const total = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+  
+  return {
+    orderId: Math.random().toString(36).substr(2, 9),
+    userId: userId,
+    items: items,
+    total: total,
+    shippingAddress: shippingAddress,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+}
+
+class OrderManager {
+  constructor() {
+    this.orders = [];
+  }
+  
+  addOrder(order) {
+    this.orders.push(order);
+  }
+  
+  getOrdersByUser(userId) {
+    return this.orders.filter(order => order.userId === userId);
+  }
+  
+  getTotalRevenue() {
+    return this.orders.reduce((sum, order) => sum + order.total, 0);
+  }
+}
+```
+
+---
+
+#### **Module 3.2: Advanced Async Patterns (45 mins)**
+
+**Promise Chaining vs Async/Await:**
+```typescript
+// ❌ Promise chaining (harder to read)
+function testFlowWithPromises() {
+  return loginUser('test@test.com', 'Pass123')
+    .then(token => {
+      return getUserProfile(token);
+    })
+    .then(profile => {
+      return updateProfile(profile.id, { name: 'Updated' });
+    })
+    .then(updatedProfile => {
+      return verifyProfile(updatedProfile);
+    })
+    .catch(error => {
+      console.error('Test failed:', error);
+    });
+}
+
+// ✅ Async/await (cleaner, more readable)
+async function testFlowWithAsync() {
+  try {
+    const token = await loginUser('test@test.com', 'Pass123');
+    const profile = await getUserProfile(token);
+    const updatedProfile = await updateProfile(profile.id, { name: 'Updated' });
+    await verifyProfile(updatedProfile);
+  } catch (error) {
+    console.error('Test failed:', error);
+  }
+}
+```
+
+**Parallel vs Sequential Execution:**
+```typescript
+// Sequential (slow - 15 seconds total)
+async function testSequential() {
+  const user1 = await createUser({ email: 'user1@test.com' });  // 5s
+  const user2 = await createUser({ email: 'user2@test.com' });  // 5s
+  const user3 = await createUser({ email: 'user3@test.com' });  // 5s
+  
+  return [user1, user2, user3];
+}
+
+// Parallel (fast - 5 seconds total, all run at once)
+async function testParallel() {
+  const [user1, user2, user3] = await Promise.all([
+    createUser({ email: 'user1@test.com' }),
+    createUser({ email: 'user2@test.com' }),
+    createUser({ email: 'user3@test.com' })
+  ]);
+  
+  return [user1, user2, user3];
+}
+
+// Mixed - some parallel, some sequential (when there are dependencies)
+async function testMixed() {
+  // Step 1: Create users in parallel
+  const [user1, user2] = await Promise.all([
+    createUser({ email: 'user1@test.com' }),
+    createUser({ email: 'user2@test.com' })
+  ]);
+  
+  // Step 2: Create orders (depends on users)
+  const [order1, order2] = await Promise.all([
+    createOrder(user1.id, [{ productId: 1, quantity: 2 }]),
+    createOrder(user2.id, [{ productId: 2, quantity: 1 }])
+  ]);
+  
+  // Step 3: Process payments sequentially (to avoid race conditions)
+  await processPayment(order1.id);
+  await processPayment(order2.id);
+  
+  return { user1, user2, order1, order2 };
+}
+```
+
+**Advanced Error Handling:**
+```typescript
+// Custom error classes
+class APIError extends Error {
+  constructor(
+    message: string,
+    public statusCode: number,
+    public endpoint: string
+  ) {
+    super(message);
+    this.name = 'APIError';
+  }
+}
+
+class ValidationError extends Error {
+  constructor(
+    message: string,
+    public field: string
+  ) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+// Error handling with specific error types
+async function makeAPICall(endpoint: string, data: any) {
+  try {
+    // Validate data first
+    if (!data.email) {
+      throw new ValidationError('Email is required', 'email');
+    }
+    
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    
+    if (!response.ok) {
+      throw new APIError(
+        `API call failed: ${response.statusText}`,
+        response.status,
+        endpoint
+      );
+    }
+    
+    return await response.json();
+    
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      console.error(`Validation error on field ${error.field}: ${error.message}`);
+      throw error;
+    } else if (error instanceof APIError) {
+      console.error(`API error (${error.statusCode}) on ${error.endpoint}: ${error.message}`);
+      
+      // Retry logic for specific status codes
+      if (error.statusCode === 429 || error.statusCode >= 500) {
+        console.log('Retrying...');
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        return makeAPICall(endpoint, data);  // Retry
+      }
+      
+      throw error;
+    } else {
+      console.error('Unexpected error:', error);
+      throw error;
+    }
+  }
+}
+
+// Timeout wrapper
+function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error(`Operation timed out after ${timeoutMs}ms`)), timeoutMs)
+    )
+  ]);
+}
+
+// Usage
+async function testWithTimeout() {
+  try {
+    const result = await withTimeout(
+      makeAPICall('/api/users', { email: 'test@test.com' }),
+      5000  // 5 second timeout
+    );
+    console.log('Success:', result);
+  } catch (error) {
+    console.error('Failed:', error);
+  }
+}
+
+// Retry with exponential backoff
+async function retryWithBackoff<T>(
+  operation: () => Promise<T>,
+  maxRetries: number = 3,
+  baseDelay: number = 1000
+): Promise<T> {
+  for (let attempt = 0; attempt < maxRetries; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (attempt === maxRetries - 1) {
+        throw error;  // Last attempt, give up
+      }
+      
+      const delay = baseDelay * Math.pow(2, attempt);  // Exponential: 1s, 2s, 4s
+      console.log(`Attempt ${attempt + 1} failed, retrying in ${delay}ms...`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  
+  throw new Error('Should not reach here');
+}
+
+// Usage
+const userData = await retryWithBackoff(
+  () => makeAPICall('/api/users/1', {}),
+  3,   // Max 3 retries
+  1000 // Start with 1 second delay
+);
+```
+
+**Real-World Test Helper Functions:**
+```typescript
+// Wait for condition to be true
+async function waitForCondition(
+  condition: () => Promise<boolean>,
+  timeout: number = 10000,
+  interval: number = 100
+): Promise<void> {
+  const startTime = Date.now();
+  
+  while (Date.now() - startTime < timeout) {
+    if (await condition()) {
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, interval));
+  }
+  
+  throw new Error(`Condition not met within ${timeout}ms`);
+}
+
+// Usage in tests
+await waitForCondition(
+  async () => {
+    const status = await getOrderStatus(orderId);
+    return status === 'delivered';
+  },
+  30000  // Wait up to 30 seconds
+);
+
+// Poll API until expected state
+async function pollUntilState<T>(
+  fetchFn: () => Promise<T>,
+  checkFn: (data: T) => boolean,
+  timeout: number = 30000,
+  interval: number = 1000
+): Promise<T> {
+  const startTime = Date.now();
+  
+  while (Date.now() - startTime < timeout) {
+    const data = await fetchFn();
+    
+    if (checkFn(data)) {
+      return data;
+    }
+    
+    await new Promise(resolve => setTimeout(resolve, interval));
+  }
+  
+  throw new Error(`Expected state not reached within ${timeout}ms`);
+}
+
+// Usage - wait for order to be processed
+const order = await pollUntilState(
+  () => fetch(`/api/orders/${orderId}`).then(r => r.json()),
+  (order) => order.status === 'shipped',
+  60000,  // 1 minute timeout
+  2000    // Check every 2 seconds
+);
+
+console.log(`Order ${orderId} has been shipped!`);
+```
+
+---
+
+### **Afternoon Session (4 hours): Framework-Specific Knowledge**
+
+#### **Module 3.3: Playwright Essentials (1.5 hours)**
+
+**Playwright Setup & Basic Patterns:**
+```typescript
+// Installation
+// npm install -D @playwright/test
+
+// playwright.config.ts
+import { PlaywrightTestConfig, devices } from '@playwright/test';
+
+const config: PlaywrightTestConfig = {
+  testDir: './tests',
+  timeout: 30000,
+  retries: process.env.CI ? 2 : 0,
+  workers: process.env.CI ? 1 : undefined,
+  
+  use: {
+    baseURL: 'https://example.com',
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+  },
+  
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'] },
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+    },
+    {
+      name: 'Mobile Chrome',
+      use: { ...devices['Pixel 5'] },
+    },
+  ],
+};
+
+export default config;
+
+// tests/example.spec.ts
+import { test, expect, Page } from '@playwright/test';
+
+test.describe('E-commerce Tests', () => {
+  
+  test('should complete purchase flow', async ({ page }) => {
+    // Navigation
+    await page.goto('/');
+    
+    // Interactions
+    await page.click('text=Shop Now');
+    await page.fill('#search', 'laptop');
+    await page.press('#search', 'Enter');
+    
+    // Wait for results
+    await page.waitForSelector('.product-card');
+    
+    // Click first product
+    await page.click('.product-card:first-child');
+    
+    // Add to cart
+    await page.click('button:has-text("Add to Cart")');
+    
+    // Assertions
+    const cartCount = await page.textContent('.cart-count');
+    expect(cartCount).toBe('1');
+    
+    // Take screenshot
+    await page.screenshot({ path: 'cart-added.png' });
+  });
+  
+  test('should filter products by category', async ({ page }) => {
+    await page.goto('/products');
+    
+    // Select category
+    await page.selectOption('#category', 'electronics');
+    
+    // Wait for filtered results
+    await page.waitForLoadState('networkidle');
+    
+    // Verify all products are electronics
+    const products = await page.$('.product-card');
+    
+    for (const product of products) {
+      const category = await product.getAttribute('data-category');
+      expect(category).toBe('electronics');
+    }
+  });
+});
+```
+
+**Advanced Playwright Patterns:**
+```typescript
+// Auto-waiting (Playwright waits automatically)
+await page.click('button');  // Waits for button to be visible and enabled
+
+// Multiple assertions with expect
+await expect(page.locator('.welcome-message')).toBeVisible();
+await expect(page.locator('.welcome-message')).toHaveText('Welcome, Test User');
+await expect(page).toHaveURL(/.*dashboard/);
+await expect(page).toHaveTitle('Dashboard');
+
+// Handling multiple elements
+const products = page.locator('.product-card');
+await expect(products).toHaveCount(10);
+
+// Get all text contents
+const prices = await page.locator('.product-price').allTextContents();
+console.log(prices);  // ['₹999', '₹1,999', '₹2,999']
+
+// Network interception (mock API responses)
+await page.route('**/api/products', route => {
+  route.fulfill({
+    status: 200,
+    body: JSON.stringify([
+      { id: 1, name: 'Laptop', price: 50000 },
+      { id: 2, name: 'Phone', price: 30000 }
+    ])
+  });
+});
+
+// Wait for API call
+const responsePromise = page.waitForResponse(
+  response => response.url().includes('/api/checkout') && response.status() === 200
+);
+await page.click('#checkout-button');
+const response = await responsePromise;
+const data = await response.json();
+console.log('Order ID:', data.orderId);
+
+// Multiple pages/tabs
+const [newPage] = await Promise.all([
+  context.waitForEvent('page'),
+  page.click('a[target="_blank"]')
+]);
+await newPage.waitForLoadState();
+console.log(await newPage.title());
+
+// File uploads
+await page.setInputFiles('#file-upload', 'path/to/file.pdf');
+
+// File downloads
+const [download] = await Promise.all([
+  page.waitForEvent('download'),
+  page.click('#download-invoice')
+]);
+await download.saveAs('invoice.pdf');
+
+// Keyboard and mouse actions
+await page.keyboard.press('Control+A');
+await page.keyboard.type('Hello World');
+await page.mouse.click(100, 200);
+await page.mouse.wheel(0, 100);  // Scroll
+
+// Drag and drop
+await page.dragAndDrop('#source', '#target');
+
+// Geolocation
+await context.setGeolocation({ latitude: 12.9716, longitude: 77.5946 });  // Bangalore
+await page.goto('https://maps.google.com');
+
+// Taking full page screenshot
+await page.screenshot({ path: 'full-page.png', fullPage: true });
+
+// Video recording (automatically enabled in config)
+// Videos saved when test fails
+```
+
+**Page Object Model with Playwright:**
+```typescript
+// pages/BasePage.ts
+export abstract class BasePage {
+  constructor(protected page: Page) {}
+  
+  async navigate(path: string = '') {
+    await this.page.goto(path);
+  }
+  
+  async waitForPageLoad() {
+    await this.page.waitForLoadState('networkidle');
+  }
+  
+  async takeScreenshot(name: string) {
+    await this.page.screenshot({ path: `screenshots/${name}.png` });
+  }
+}
+
+// pages/ProductPage.ts
+import { Page, Locator } from '@playwright/test';
+import { BasePage } from './BasePage';
+
+export class ProductPage extends BasePage {
+  readonly searchInput: Locator;
+  readonly searchButton: Locator;
+  readonly productCards: Locator;
+  readonly categoryFilter: Locator;
+  readonly priceFilter: Locator;
+  
+  constructor(page: Page) {
+    super(page);
+    this.searchInput = page.locator('#search');
+    this.searchButton = page.locator('button[type="submit"]');
+    this.productCards = page.locator('.product-card');
+    this.categoryFilter = page.locator('#category');
+    this.priceFilter = page.locator('#price-range');
+  }
+  
+  async searchProduct(query: string) {
+    await this.searchInput.fill(query);
+    await this.searchButton.click();
+    await this.page.waitForLoadState('networkidle');
+  }
+  
+  async filterByCategory(category: string) {
+    await this.categoryFilter.selectOption(category);
+    await this.waitForPageLoad();
+  }
+  
+  async getProductCount(): Promise<number> {
+    return await this.productCards.count();
+  }
+  
+  async getProductNames(): Promise<string[]> {
+    return await this.productCards.locator('.product-name').allTextContents();
+  }
+  
+  async clickProduct(index: number) {
+    await this.productCards.nth(index).click();
+  }
+  
+  async addFirstProductToCart() {
+    await this.productCards.first().locator('button:has-text("Add to Cart")').click();
+  }
+}
+
+// pages/CartPage.ts
+export class CartPage extends BasePage {
+  readonly cartItems: Locator;
+  readonly removeButtons: Locator;
+  readonly totalPrice: Locator;
+  readonly checkoutButton: Locator;
+  readonly emptyCartMessage: Locator;
+  
+  constructor(page: Page) {
+    super(page);
+    this.cartItems = page.locator('.cart-item');
+    this.removeButtons = page.locator('.remove-item');
+    this.totalPrice = page.locator('.total-price');
+    this.checkoutButton = page.locator('#checkout');
+    this.emptyCartMessage = page.locator('.empty-cart');
+  }
+  
+  async getCartItemCount(): Promise<number> {
+    return await this.cartItems.count();
+  }
+  
+  async getTotalPrice(): Promise<string> {
+    return await this.totalPrice.textContent() || '0';
+  }
+  
+  async removeItem(index: number) {
+    await this.removeButtons.nth(index).click();
+  }
+  
+  async proceedToCheckout() {
+    await this.checkoutButton.click();
+  }
+  
+  async isCartEmpty(): Promise<boolean> {
+    return await this.emptyCartMessage.isVisible();
+  }
+}
+
+// tests/product.spec.ts
+import { test, expect } from '@playwright/test';
+import { ProductPage } from '../pages/ProductPage';
+import { CartPage } from '../pages/CartPage';
+
+test.describe('Product Search and Cart', () => {
+  let productPage: ProductPage;
+  let cartPage: CartPage;
+  
+  test.beforeEach(async ({ page }) => {
+    productPage = new ProductPage(page);
+    cartPage = new CartPage(page);
+    await productPage.navigate('/products');
+  });
+  
+  test('should search and add product to cart', async () => {
+    // Search
+    await productPage.searchProduct('laptop');
+    
+    // Verify results
+    const count = await productPage.getProductCount();
+    expect(count).toBeGreaterThan(0);
+    
+    // Add to cart
+    await productPage.addFirstProductToCart();
+    
+    // Navigate to cart
+    await cartPage.navigate('/cart');
+    
+    // Verify cart
+    const cartCount = await cartPage.getCartItemCount();
+    expect(cartCount).toBe(1);
+  });
+  
+  test('should filter products by category', async () => {
+    await productPage.filterByCategory('electronics');
+    
+    const products = await productPage.getProductNames();
+    expect(products.length).toBeGreaterThan(0);
+    
+    // Verify all are electronics (assuming category is in name or data attribute)
+    products.forEach(name => {
+      console.log(`Product: ${name}`);
+    });
+  });
+});
+```
+
+**API Testing with Playwright:**
+```typescript
+import { test, expect } from '@playwright/test';
+
+test.describe('API Tests', () => {
+  
+  test('should get user data', async ({ request }) => {
+    const response = await request.get('https://jsonplaceholder.typicode.com/users/1');
+    
+    expect(response.status()).toBe(200);
+    
+    const user = await response.json();
+    expect(user.email).toBeTruthy();
+    expect(user.name).toBeTruthy();
+  });
+  
+  test('should create post', async ({ request }) => {
+    const response = await request.post('https://jsonplaceholder.typicode.com/posts', {
+      data: {
+        title: 'Test Post',
+        body: 'This is a test',
+        userId: 1
+      }
+    });
+    
+    expect(response.status()).toBe(201);
+    
+    const post = await response.json();
+    expect(post.id).toBeTruthy();
+    expect(post.title).toBe('Test Post');
+  });
+  
+  test('should handle authentication', async ({ request }) => {
+    // Login
+    const loginResponse = await request.post('https://api.example.com/auth/login', {
+      data: {
+        email: 'test@test.com',
+        password: 'Test@123'
+      }
+    });
+    
+    const { token } = await loginResponse.json();
+    
+    // Use token for authenticated request
+    const profileResponse = await request.get('https://api.example.com/profile', {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    expect(profileResponse.status()).toBe(200);
+  });
+  
+  test('should test API performance', async ({ request }) => {
+    const startTime = Date.now();
+    
+    const response = await request.get('https://api.example.com/products');
+    
+    const duration = Date.now() - startTime;
+    
+    expect(response.status()).toBe(200);
+    expect(duration).toBeLessThan(2000);  // Should respond within 2 seconds
+  });
+});
+```
+
+---
+
+#### **Module 3.4: Pytest with Playwright Python (1 hour)**
+
+**Setup:**
+```bash
+pip install pytest-playwright
+playwright install
+```
+
+**Basic Pytest-Playwright Pattern:**
+```python
+# conftest.py
+import pytest
+from playwright.sync_api import Browser, BrowserContext, Page
+
+@pytest.fixture(scope="session")
+def browser_context_args():
+    """Configure browser context"""
+    return {
+        "viewport": {"width": 1920, "height": 1080},
+        "ignore_https_errors": True,
+    }
+
+@pytest.fixture
+def test_user():
+    """Test user data"""
+    return {
+        "email": "test@example.com",
+        "password": "Test@123"
+    }
+
+# tests/test_login.py
+import pytest
+from playwright.sync_api import Page, expect
+
+def test_successful_login(page: Page, test_user):
+    """Test successful login flow"""
+    # Navigate
+    page.goto("https://example.com/login")
+    
+    # Fill form
+    page.fill("#email", test_user["email"])
+    page.fill("#password", test_user["password"])
+    page.click("button[type='submit']")
+    
+    # Wait for navigation
+    page.wait_for_url("**/dashboard")
+    
+    # Assertions
+    expect(page.locator(".welcome-message")).to_be_visible()
+    expect(page).to_have_title("Dashboard")
+
+@pytest.mark.parametrize("email,password,error_message", [
+    ("", "Test@123", "Email is required"),
+    ("test@test.com", "", "Password is required"),
+    ("invalid", "Test@123", "Invalid email format"),
+])
+def test_login_validation(page: Page, email, password, error_message):
+    """Test login validation with invalid inputs"""
+    page.goto("https://example.com/login")
+    
+    page.fill("#email", email)
+    page.fill("#password", password)
+    page.click("button[type='submit']")
+    
+    error_element = page.locator(".error-message")
+    expect(error_element).to_be_visible()
+    expect(error_element).to_contain_text(error_message)
+```
+
+**Page Object Model in Python:**
+```python
+# pages/base_page.py
+from playwright.sync_api import Page
+
+class BasePage:
+    def __init__(self, page: Page):
+        self.page = page
+    
+    def navigate(self, path: str = ""):
+        self.page.goto(path)
+    
+    def wait_for_page_load(self):
+        self.page.wait_for_load_state("networkidle")
+
+# pages/login_page.py
+from playwright.sync_api import Page, expect
+from .base_page import BasePage
+
+class LoginPage(BasePage):
+    def __init__(self, page: Page):
+        super().__init__(page)
+        self.email_input = page.locator("#email")
+        self.password_input = page.locator("#password")
+        self.login_button = page.locator("button[type='submit']")
+        self.error_message = page.locator(".error-message")
+    
+    def navigate(self):
+        super().navigate("/login")
+    
+    def login(self, email: str, password: str):
+        self.email_input.fill(email)
+        self.password_input.fill(password)
+        self.login_button.click()
+    
+    def get_error_message(self) -> str:
+        return self.error_message.text_content()
+    
+    def is_error_visible(self) -> bool:
+        return self.error_message.is_visible()
+
+# pages/product_page.py
+class ProductPage(BasePage):
+    def __init__(self, page: Page):
+        super().__init__(page)
+        self.search_input = page.locator("#search")
+        self.search_button = page.locator("button[type='submit']")
+        self.product_cards = page.locator(".product-card")
+        self.category_filter = page.locator("#category")
+    
+    def search_product(self, query: str):
+        self.search_input.fill(query)
+        self.search_button.click()
+        self.wait_for_page_load()
+    
+    def filter_by_category(self, category: str):
+        self.category_filter.select_option(category)
+        self.wait_for_page_load()
+    
+    def get_product_count(self) -> int:
+        return self.product_cards.count()
+    
+    def add_first_product_to_cart(self):
+        self.product_cards.first.locator("button:has-text('Add to Cart')").click()
+
+# tests/test_with_pom.py
+import pytest
+from playwright.sync_api import Page
+from pages.login_page import LoginPage
+from pages.product_page import ProductPage
+
+@pytest.fixture
+def login_page(page: Page):
+    return LoginPage(page)
+
+@pytest.fixture
+def product_page(page: Page):
+    return ProductPage(page)
+
+def test_login_and_search(page: Page, login_page: LoginPage, product_page: ProductPage):
+    """Test complete flow: login and search"""
+    # Login
+    login_page.navigate()
+    login_page.login("test@test.com", "Test@123")
+    
+    page.wait_for_url("**/dashboard")
+    
+    # Search product
+    product_page.navigate()
+    product_page.search_product("laptop")
+    
+    # Verify results
+    count = product_page.get_product_count()
+    assert count > 0, "No products found"
+```
+
+---
+
+### **Evening Session (2 hours): Interview Preparation**
+
+#### **Module 3.5: Common Interview Questions & Answers**
+
+**JavaScript/TypeScript Questions:**
+
+**Q1: Explain closures with an example relevant to test automation.**
+```javascript
+// Answer:
+function createTestSuite(suiteName) {
+  let testCount = 0;  // Private variable
+  
+  return {
+    addTest: function(testName) {
+      testCount++;
+      console.log(`[${suiteName}] Test ${testCount}: ${testName}`);
+    },
+    getTestCount: function() {
+      return testCount;
+    }
+  };
+}
+
+const loginTests = createTestSuite("Login Suite");
+loginTests.addTest("Valid credentials");  // [Login Suite] Test 1: Valid credentials
+loginTests.addTest("Invalid credentials"); // [Login Suite] Test 2: Invalid credentials
+console.log(loginTests.getTestCount());    // 2
+
+// testCount is not directly accessible (encapsulated)
+// This pattern is useful for maintaining test suite state
+```
+
+**Q2: What's the difference between `map`, `filter`, and `forEach`? Give test automation examples.**
+```javascript
+// Answer:
+const testResults = [
+  { name: "Login", status: "passed", duration: 2.3 },
+  { name: "Checkout", status: "failed", duration: 5.1 },
+  { name: "Search", status: "passed", duration: 1.8 }
+];
+
+// forEach - Execute action for each (no return value)
+testResults.forEach(test => {
+  console.log(`${test.name}: ${test.status}`);
+});
+
+// map - Transform each element (returns new array)
+const testNames = testResults.map(test => test.name);
+// Result: ["Login", "Checkout", "Search"]
+
+// filter - Select elements matching condition (returns new array)
+const failedTests = testResults.filter(test => test.status === "failed");
+// Result: [{ name: "Checkout", status: "failed", duration: 5.1 }]
+```
+
+**Q3: Explain async/await and why it's important in test automation.**
+```javascript
+// Answer:
+// Without async/await (callback hell)
+function testWithCallbacks() {
+  navigateToPage(url, () => {
+    clickLoginButton(() => {
+      fillUsername(username, () => {
+        fillPassword(password, () => {
+          submitForm(() => {
+            verifyDashboard();
+          });
+        });
+      });
+    });
+  });
+}
+
+// With async/await (clean and readable)
+async function testWithAsync() {
+  await navigateToPage(url);
+  await clickLoginButton();
+  await fillUsername(username);
+  await fillPassword(password);
+  await submitForm();
+  await verifyDashboard();
+}
+
+// Real Playwright example
+async function test() {
+  await page.goto('https://example.com');
+  await page.fill('#username', 'test@test.com');
+  await page.fill('#password', 'Pass123');
+  await page.click('#login');
+  await page.waitForURL('**/dashboard');
+  
+  const title = await page.title();
+  expect(title).toBe('Dashboard');
+}
+```
+
+**Python Questions:**
+
+**Q4: Explain list comprehension and when to use it in test automation.**
+```python
+# Answer:
+# Traditional approach
+valid_emails = []
+for email in all_emails:
+    if "@" in email and "." in email:
+        valid_emails.append(email)
+
+# List comprehension (Pythonic way)
+valid_emails = [email for email in all_emails if "@" in email and "." in email]
+
+# Real test automation examples:
+# 1. Extract test IDs
+test_ids = [f"TC_{i:03d}" for i in range(1, 101)]  # TC_001 to TC_100
+
+# 2. Filter failed tests
+failed = [test for test in results if test["status"] == "failed"]
+
+# 3. Transform data
+clean_emails = [email.strip().lower() for email in raw_emails]
+
+# 4. Nested comprehension (matrix of test combinations)
+test_matrix = [
+    {"browser": browser, "env": env}
+    for browser in ["chrome", "firefox", "safari"]
+    for env in ["dev", "qa", "staging"]
+]
+# Results in 9 combinations
+```
+
+**Q5: What are pytest fixtures and why are they important?**
+```python
+# Answer:
+# Fixtures provide setup and teardown for tests
+# They enable test isolation and reusability
+
+import pytest
+
+@pytest.fixture
+def api_client():
+    """Setup: Create API client"""
+    client = APIClient("https://api.example.com")
+    client.authenticate()
+    
+    yield client  # Test runs here
+    
+    # Teardown: Cleanup
+    client.logout()
+    client.close()
+
+@pytest.fixture
+def test_user(api_client):
+    """Fixture using another fixture"""
+    user_data = {"email": "test@test.com", "password": "Test@123"}
+    response = api_client.post("/users", user_data)
+    user = response.json()
+    
+    yield user
+    
+    # Cleanup: Delete user
+    api_client.delete(f"/users/{user['id']}")
+
+def test_something(api_client, test_user):
+    """Test automatically gets setup and teardown"""
+    # api_client is authenticated
+    # test_user is created
+    # Both will be cleaned up after test
+    pass
+
+# Benefits:
+# 1. DRY principle - reuse setup code
+# 2. Automatic cleanup (even if test fails)
+# 3. Scope control (function, class, module, session)
+# 4. Dependency injection
+```
+
+**Scenario-Based Questions:**
+
+**Q6: How would you handle flaky tests?**
+```python
+# Answer: Multiple strategies
+
+# 1. Retry mechanism
+@pytest.mark.flaky(reruns=3, reruns_delay=2)
+def test_sometimes_fails():
+    # Test that might fail occasionally
+    pass
+
+# 2. Better waits (Playwright auto-waits, but sometimes need explicit)
+# ❌ Bad: Fixed wait
+await page.waitForTimeout(5000)  # Always waits 5s
+
+# ✅ Good: Wait for condition
+await page.waitForSelector(".result", state="visible", timeout=10000)
+await page.waitForLoadState("networkidle")
+
+# 3. Idempotent test data
+def test_with_unique_data():
+    # Create unique test data each time
+    email = f"test_{datetime.now().timestamp()}@test.com"
+    # Test with this email
+
+# 4. Proper cleanup
+@pytest.fixture
+def test_data():
+    data = create_test_data()
+    yield data
+    cleanup_test_data(data)  # Always cleanup
+
+# 5. Isolate tests (no dependencies between tests)
+# ❌ Bad: Tests depend on each other
+def test_1_create_user():
+    user_id = create_user()
+    # Store in global variable
+
+def test_2_update_user():
+    # Uses global variable from test_1
+    update_user(user_id)
+
+# ✅ Good: Each test is independent
+def test_create_user(api_client):
+    user = api_client.create_user()
+    # Test complete, cleanup happens
+
+def test_update_user(api_client, existing_user):
+    api_client.update_user(existing_user['id'], {"name": "Updated"})
+    # Independent test
+```
+
+**Q7: Design an API test automation framework architecture.**
+```
+Answer:
+
+api_automation_framework/
+├── config/
+│   ├── __init__.py
+│   ├── config.py           # Environment configurations
+│   └── endpoints.py        # API endpoint constants
+├── utils/
+│   ├── __init__.py
+│   ├── api_client.py       # Reusable API client
+│   ├── auth_manager.py     # Authentication handling
+│   ├── data_builder.py     # Test data builders
+│   └── logger.py           # Custom logging
+├── tests/
+│   ├── conftest.py         # Shared fixtures
+│   ├── test_auth.py        # Authentication tests
+│   ├── test_users.py       # User management tests
+│   ├── test_products.py    # Product tests
+│   └── test_orders.py      # Order tests
+├── test_data/
+│   ├── users.json
+│   ├── products.csv
+│   └── test_scenarios.yaml
+├── reports/
+│   └── .gitkeep
+├── requirements.txt
+├── pytest.ini
+└── README.md
+
+Key Features:
+1. Configuration management (multi-environment)
+2. Reusable API client with authentication
+3. Test data builders for consistent test data
+4. Fixtures for setup/teardown
+5. Comprehensive logging
+6. Report generation
+7. CI/CD integration ready
+```
+
+---
+
+## **FINAL PROJECT: Build Production-Ready Test Suite**
+
+**Requirements:**
+Build a test automation suite for a mock e-commerce API with:
+
+1. **API Tests (Python + Pytest):**
+   - User registration/login
+   - Product CRUD operations
+   - Shopping cart management
+   - Order placement
+   - Payment processing
+
+2. **UI Tests (Playwright TypeScript):**
+   - Login flow
+   - Product search and filtering
+   - Add to cart
+   - Checkout process
+   - Order confirmation
+
+3. **Framework Features:**
+   - Page Object Model
+   - Data-driven testing
+   - Parallel execution
+   - Screenshot on failure
+   - HTML report generation
+   - Environment configuration
+   - Logging
+
+4. **Deliverables:**
+   - Complete codebase
+   - README with setup instructions
+   - Test execution report
+   - GitHub repository
+
+---
+
+## **Interview Preparation Checklist**
+
+### **JavaScript/TypeScript:**
+- [ ] Explain closures, prototypes, event loop
+- [ ] Demonstrate async/await vs promises
+- [ ] Array methods (map, filter, reduce)
+- [ ] ES6+ features (arrow functions, destructuring, spread)
+- [ ] TypeScript interfaces and generics
+- [ ] Error handling strategies
+
+### **Python:**
+- [ ] OOP concepts (classes, inheritance)
+- [ ] List/dict comprehensions
+- [ ] Decorators and context managers
+- [ ] pytest fixtures and markers
+- [ ] File handling (JSON, CSV, Excel)
+- [ ] Exception handling
+
+### **API Testing:**
+- [ ] HTTP methods and status codes
+- [ ] Authentication (Bearer token, OAuth)
+- [ ] Request/response validation
+- [ ] Error handling and retries
+- [ ] Performance testing basics
+
+### **Framework Knowledge:**
+- [ ] Playwright/Cypress architecture
+- [ ] Page Object Model pattern
+- [ ] Test organization and structure
+- [ ] Parallel execution
+- [ ] Reporting mechanisms
+
+### **Best Practices:**
+- [ ] Test independence and isolation
+- [ ] Handling flaky tests
+- [ ] Test data management
+- [ ] Continuous Integration
+- [ ] Code review practices
+
+---
+
+## **Next Steps After This Bootcamp:**
+
+1. **Practice Daily:**
+   - LeetCode/HackerRank (30 mins/day)
+   - Build small automation projects
+   - Contribute to open-source test projects
+
+2. **Deep Dive Topics:**
+   - Performance testing (K6, JMeter)
+   - Visual testing (Percy, Applitools)
+   - Accessibility testing
+   - Security testing basics
+   - Docker and containerization
+
+3. **Certifications (Optional):**
+   - ISTQB Foundation Level
+   - Playwright or Cypress certification
+   - AWS/Azure basics (for CI/CD)
+
+4. **Build Portfolio:**
+   - GitHub with 5+ test automation projects
+   - Technical blog posts
+   - YouTube tutorials
+   - Open-source contributions
+
+5. **Interview Preparation:**
+   - Mock interviews
+   - System design for test frameworks
+   - Coding challenges
+   - Behavioral questions preparation
+
+---
+
+## **Resources for Continued Learning:**
+
+**Free Courses:**
+- Test Automation University (testautomationu.com)
+- freeCodeCamp YouTube channel
+- Playwright official docs
+- pytest official docs
+
+**Practice APIs:**
+- jsonplaceholder.typicode.com
+- reqres.in
+- restful-api.dev
+- fakeapi.platzi.com
+
+**Communities:**
+- Ministry of Testing
+- Reddit: r/QualityAssurance, r/softwaretesting
+- LinkedIn QA groups
+- Discord: Test Automation servers
+
+**Books:**
+- "Automate the Boring Stuff with Python"
+- "JavaScript: The Good Parts"
+- "Agile Testing" by Lisa Crispin
+
+---
+
+**Congratulations! You've completed the 3-Day QA Automation Intensive!**
+
+You now have the foundation to:
+✅ Write JavaScript/TypeScript automation code
+✅ Build Python API test suites
+✅ Use Playwright and pytest effectively
+✅ Design test automation frameworks
+✅ Prepare for SDET interviews
+
+Keep practicing, keep building, and keep learning! 🚀

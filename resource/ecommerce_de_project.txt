@@ -1,0 +1,131 @@
+# E-Commerce Sales Analytics Data Pipeline
+
+## Project Structure
+
+```
+ecommerce-sales-pipeline/
+│
+├── config/
+│   ├── config.yaml
+│   ├── database.yaml
+│   └── logging.yaml
+│
+├── src/
+│   ├── __init__.py
+│   ├── ingestion/
+│   │   ├── __init__.py
+│   │   ├── mysql_ingestion.py
+│   │   ├── csv_ingestion.py
+│   │   └── api_ingestion.py
+│   │
+│   ├── validation/
+│   │   ├── __init__.py
+│   │   ├── data_quality_checks.py
+│   │   └── schema_validator.py
+│   │
+│   ├── transformation/
+│   │   ├── __init__.py
+│   │   ├── cleaner.py
+│   │   ├── transformer.py
+│   │   └── aggregator.py
+│   │
+│   ├── loading/
+│   │   ├── __init__.py
+│   │   ├── warehouse_loader.py
+│   │   └── partition_manager.py
+│   │
+│   └── utils/
+│       ├── __init__.py
+│       ├── logger.py
+│       ├── db_connector.py
+│       └── notification.py
+│
+├── airflow/
+│   ├── dags/
+│   │   └── sales_etl_pipeline.py
+│   └── plugins/
+│
+├── sql/
+│   ├── ddl/
+│   │   ├── staging_tables.sql
+│   │   └── warehouse_tables.sql
+│   └── dml/
+│       └── data_quality_queries.sql
+│
+├── tests/
+│   ├── __init__.py
+│   ├── test_ingestion.py
+│   ├── test_transformation.py
+│   └── test_data_quality.py
+│
+├── data/
+│   ├── raw/
+│   ├── staging/
+│   └── processed/
+│
+├── logs/
+│
+├── notebooks/
+│   └── data_exploration.ipynb
+│
+├── deployment/
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   └── requirements.txt
+│
+├── docs/
+│   ├── architecture.md
+│   ├── data_dictionary.md
+│   └── setup_guide.md
+│
+├── .env.example
+├── .gitignore
+├── README.md
+├── setup.py
+└── run_pipeline.sh
+```
+
+## Technology Stack
+
+- **Programming**: Python 3.9+
+- **Orchestration**: Apache Airflow
+- **Database**: MySQL (Source), PostgreSQL (Warehouse)
+- **Processing**: Pandas, PySpark (for large datasets)
+- **Data Quality**: Great Expectations
+- **Containerization**: Docker
+- **Version Control**: Git
+- **Monitoring**: Custom logging + Email alerts
+
+## Architecture Layers
+
+### 1. Bronze Layer (Raw)
+- Stores data as-is from source
+- No transformations applied
+- Maintains data lineage
+
+### 2. Silver Layer (Staging/Cleaned)
+- Data validated and cleaned
+- Schema standardized
+- Quality checks applied
+
+### 3. Gold Layer (Warehouse/Analytics)
+- Business logic applied
+- Aggregated and modeled
+- Ready for BI tools
+
+## Data Sources
+
+1. **MySQL Database**: orders, customers, products tables
+2. **CSV Files**: Daily vendor shipment data
+3. **Payment Gateway API**: Transaction status updates
+
+## Key Features
+
+✓ Modular and scalable design
+✓ Comprehensive data quality checks
+✓ Error handling and retry logic
+✓ Detailed logging and monitoring
+✓ Automated daily ETL workflow
+✓ Email notifications on failures
+✓ Docker containerized deployment
+✓ Unit and integration tests

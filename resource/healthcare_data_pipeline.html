@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Data Pipeline - Patient Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        
+        .pipeline-flow {
+            grid-column: 1 / -1;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .flow-diagram {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .flow-step {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 120px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .flow-step:hover {
+            transform: translateY(-3px);
+        }
+        
+        .arrow {
+            font-size: 24px;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .metric {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .metric-label {
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .patient-data {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .patient-record {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .patient-record:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .status.normal { background: #d4edda; color: #155724; }
+        .status.warning { background: #fff3cd; color: #856404; }
+        .status.critical { background: #f8d7da; color: #721c24; }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .log-container {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 200px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7f8c8d;
+        }
+        
+        .real-time-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #27ae60;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            margin-right: 5px;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .compliance-badge {
+            background: linear-gradient(135deg, #00b894, #00cec9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .flow-diagram {
+                flex-direction: column;
+            }
+            
+            .arrow {
+                transform: rotate(90deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Healthcare Data Engineering Pipeline</h1>
+            <p>Real-time Patient Monitoring & Analytics System</p>
+        </div>
+        
+        <div class="pipeline-flow">
+            <h3>Data Pipeline Architecture</h3>
+            <div class="flow-diagram">
+                <div class="flow-step">
+                    <div>📊 Raw Data</div>
+                    <small>APIs, IoT, Forms</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div>🗄️ Data Lake</div>
+                    <small>S3 Storage</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div>⚙️ ETL</div>
+                    <small>Airflow/Kafka</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div>🏢 Data Warehouse</div>
+                    <small>Redshift/PostgreSQL</small>
+                </div>
+                <div class="arrow">→</div>
+                <div class="flow-step">
+                    <div>📈 Analytics</div>
+                    <small>Dashboard</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-value" id="totalPatients">1,247</div>
+                <div class="metric-label">Total Patients</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="activeDevices">89</div>
+                <div class="metric-label">Active IoT Devices</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="dataVolume">2.3 TB</div>
+                <div class="metric-label">Data Processed Today</div>
+            </div>
+            <div class="metric">
+                <div class="metric-value" id="alertsCount">3</div>
+                <div class="metric-label">Critical Alerts</div>
+            </div>
+        </div>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h3><span class="real-time-indicator"></span>Real-time Patient Monitoring</h3>
+                <div class="controls">
+                    <button class="btn" onclick="startRealTimeMonitoring()">Start Monitoring</button>
+                    <button class="btn" onclick="generateTestData()">Generate Test Data</button>
+                    <button class="btn" onclick="triggerAlert()">Simulate Alert</button>
+                </div>
+                <div class="patient-data" id="patientData">
+                    <!-- Patient data will be populated here -->
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>📊 Vital Signs Analytics</h3>
+                <div class="chart-container">
+                    <div>Real-time Charts Loading...</div>
+                </div>
+                <div style="margin-top: 15px;">
+                    <div class="compliance-badge">HIPAA Compliant</div>
+                    <div class="compliance-badge">HL7 FHIR</div>
+                    <div class="compliance-badge">FDA Approved</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>🔧 System Logs & Pipeline Status</h3>
+                <div class="log-container" id="systemLogs">
+                    <div class="log-entry">[2025-06-19 10:30:45] Pipeline initialized successfully</div>
+                    <div class="log-entry">[2025-06-19 10:30:46] Kafka consumer connected to IoT stream</div>
+                    <div class="log-entry">[2025-06-19 10:30:47] Database connections established</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>⚡ Data Processing Statistics</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <strong>ETL Jobs Today:</strong><br>
+                        <span style="color: #27ae60;">✓ 24/24 Successful</span>
+                    </div>
+                    <div>
+                        <strong>API Calls:</strong><br>
+                        <span>156,432 requests</span>
+                    </div>
+                    <div>
+                        <strong>Data Quality:</strong><br>
+                        <span style="color: #27ae60;">99.7% Clean</span>
+                    </div>
+                    <div>
+                        <strong>Latency:</strong><br>
+                        <span>< 2ms average</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulated healthcare data
+        const patientTemplates = [
+            { name: "John Smith", id: "P001", condition: "Hypertension", device: "BP Monitor" },
+            { name: "Sarah Johnson", id: "P002", condition: "Diabetes", device: "Glucose Monitor" },
+            { name: "Michael Brown", id: "P003", condition: "Heart Arrhythmia", device: "ECG Monitor" },
+            { name: "Emily Davis", id: "P004", condition: "Asthma", device: "Pulse Oximeter" },
+            { name: "Robert Wilson", id: "P005", condition: "Post-Surgery", device: "Multi-Parameter Monitor" }
+        ];
+
+        let isMonitoring = false;
+        let monitoringInterval;
+        let logCounter = 0;
+
+        // Generate realistic vital signs based on condition
+        function generateVitalSigns(condition) {
+            const vitals = {};
+            
+            switch(condition) {
+                case "Hypertension":
+                    vitals.systolic = Math.floor(Math.random() * 40) + 140; // 140-180
+                    vitals.diastolic = Math.floor(Math.random() * 20) + 90;  // 90-110
+                    vitals.heartRate = Math.floor(Math.random() * 20) + 70;
+                    break;
+                case "Diabetes":
+                    vitals.bloodGlucose = Math.floor(Math.random() * 100) + 180; // 180-280 mg/dL
+                    vitals.heartRate = Math.floor(Math.random() * 15) + 80;
+                    break;
+                case "Heart Arrhythmia":
+                    vitals.heartRate = Math.random() > 0.5 ? 
+                        Math.floor(Math.random() * 30) + 100 : // Tachycardia
+                        Math.floor(Math.random() * 20) + 45;   // Bradycardia
+                    vitals.systolic = Math.floor(Math.random() * 30) + 120;
+                    break;
+                case "Asthma":
+                    vitals.oxygenSaturation = Math.floor(Math.random() * 5) + 92; // 92-97%
+                    vitals.respiratoryRate = Math.floor(Math.random() * 8) + 20;
+                    break;
+                default:
+                    vitals.heartRate = Math.floor(Math.random() * 20) + 70;
+                    vitals.systolic = Math.floor(Math.random() * 20) + 120;
+                    vitals.oxygenSaturation = Math.floor(Math.random() * 3) + 97;
+            }
+            
+            return vitals;
+        }
+
+        // Determine status based on vital signs
+        function getPatientStatus(vitals, condition) {
+            if (condition === "Hypertension" && vitals.systolic > 160) return "critical";
+            if (condition === "Diabetes" && vitals.bloodGlucose > 250) return "critical";
+            if (condition === "Heart Arrhythmia" && (vitals.heartRate > 120 || vitals.heartRate < 50)) return "critical";
+            if (condition === "Asthma" && vitals.oxygenSaturation < 95) return "critical";
+            
+            if (condition === "Hypertension" && vitals.systolic > 150) return "warning";
+            if (condition === "Diabetes" && vitals.bloodGlucose > 220) return "warning";
+            if (vitals.oxygenSaturation && vitals.oxygenSaturation < 97) return "warning";
+            
+            return "normal";
+        }
+
+        function formatVitals(vitals) {
+            let formatted = [];
+            if (vitals.systolic) formatted.push(`BP: ${vitals.systolic}/${vitals.diastolic}`);
+            if (vitals.heartRate) formatted.push(`HR: ${vitals.heartRate} bpm`);
+            if (vitals.bloodGlucose) formatted.push(`Glucose: ${vitals.bloodGlucose} mg/dL`);
+            if (vitals.oxygenSaturation) formatted.push(`O2: ${vitals.oxygenSaturation}%`);
+            if (vitals.respiratoryRate) formatted.push(`RR: ${vitals.respiratoryRate}/min`);
+            return formatted.join(" | ");
+        }
+
+        function addPatientRecord() {
+            const patient = patientTemplates[Math.floor(Math.random() * patientTemplates.length)];
+            const vitals = generateVitalSigns(patient.condition);
+            const status = getPatientStatus(vitals, patient.condition);
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const record = document.createElement('div');
+            record.className = 'patient-record';
+            record.innerHTML = `
+                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 5px;">
+                    <strong>${patient.name} (${patient.id})</strong>
+                    <span class="status ${status}">${status.toUpperCase()}</span>
+                </div>
+                <div style="font-size: 0.9em; color: #666; margin-bottom: 5px;">
+                    ${patient.condition} - ${patient.device}
+                </div>
+                <div style="font-size: 0.9em;">
+                    <strong>Vitals:</strong> ${formatVitals(vitals)}
+                </div>
+                <div style="font-size: 0.8em; color: #888; margin-top: 5px;">
+                    📅 ${timestamp} | 🔄 Real-time Stream
+                </div>
+            `;
+            
+            const container = document.getElementById('patientData');
+            container.insertBefore(record, container.firstChild);
+            
+            // Keep only last 10 records
+            while (container.children.length > 10) {
+                container.removeChild(container.lastChild);
+            }
+            
+            // Log to system
+            addSystemLog(`Patient data received: ${patient.id} - Status: ${status.toUpperCase()}`);
+            
+            // Update metrics
+            updateMetrics(status);
+        }
+
+        function addSystemLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            
+            const container = document.getElementById('systemLogs');
+            container.insertBefore(logEntry, container.firstChild);
+            
+            // Keep only last 20 logs
+            while (container.children.length > 20) {
+                container.removeChild(container.lastChild);
+            }
+        }
+
+        function updateMetrics(status) {
+            // Simulate metric updates
+            const totalPatients = document.getElementById('totalPatients');
+            const activeDevices = document.getElementById('activeDevices');
+            const dataVolume = document.getElementById('dataVolume');
+            const alertsCount = document.getElementById('alertsCount');
+            
+            // Update patients count occasionally
+            if (Math.random() > 0.8) {
+                const current = parseInt(totalPatients.textContent.replace(',', ''));
+                totalPatients.textContent = (current + 1).toLocaleString();
+            }
+            
+            // Update alerts on critical status
+            if (status === 'critical') {
+                const current = parseInt(alertsCount.textContent);
+                alertsCount.textContent = current + 1;
+            }
+        }
+
+        function startRealTimeMonitoring() {
+            if (isMonitoring) {
+                clearInterval(monitoringInterval);
+                isMonitoring = false;
+                addSystemLog("Real-time monitoring stopped");
+                return;
+            }
+            
+            isMonitoring = true;
+            addSystemLog("Real-time monitoring started");
+            
+            // Add initial data
+            addPatientRecord();
+            
+            // Set up continuous monitoring
+            monitoringInterval = setInterval(() => {
+                addPatientRecord();
+            }, 3000); // New data every 3 seconds
+        }
+
+        function generateTestData() {
+            addSystemLog("Generating test dataset...");
+            
+            // Generate multiple records quickly
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    addPatientRecord();
+                }, i * 500);
+            }
+            
+            setTimeout(() => {
+                addSystemLog("Test dataset generation completed");
+            }, 3000);
+        }
+
+        function triggerAlert() {
+            // Force a critical alert
+            const patient = patientTemplates[0]; // Use first patient
+            const criticalVitals = {
+                systolic: 185,
+                diastolic: 115,
+                heartRate: 125
+            };
+            
+            const timestamp = new Date().toLocaleTimeString();
+            const record = document.createElement('div');
+            record.className = 'patient-record';
+            record.style.borderLeft = '4px solid #e74c3c';
+            record.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <strong>⚠️ ${patient.name} (${patient.id})</strong>
+                    <span class="status critical">CRITICAL</span>
+                </div>
+                <div style="font-size: 0.9em; color: #666; margin-bottom: 5px;">
+                    ${patient.condition} - ${patient.device}
+                </div>
+                <div style="font-size: 0.9em;">
+                    <strong>Vitals:</strong> ${formatVitals(criticalVitals)}
+                </div>
+                <div style="font-size: 0.8em; color: #888; margin-top: 5px;">
+                    📅 ${timestamp} | 🚨 ALERT TRIGGERED
+                </div>
+            `;
+            
+            const container = document.getElementById('patientData');
+            container.insertBefore(record, container.firstChild);
+            
+            addSystemLog("🚨 CRITICAL ALERT: Patient P001 - Hypertensive Crisis");
+            updateMetrics('critical');
+        }
+
+        // Initialize with some sample data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add initial system logs
+            setTimeout(() => addSystemLog("✅ HIPAA compliance verified"), 1000);
+            setTimeout(() => addSystemLog("✅ HL7 FHIR endpoints validated"), 1500);
+            setTimeout(() => addSystemLog("✅ Real-time streaming ready"), 2000);
+            setTimeout(() => addSystemLog("System ready for patient monitoring"), 2500);
+            
+            // Add some initial patient data
+            setTimeout(() => {
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => addPatientRecord(), i * 1000);
+                }
+            }, 3000);
+        });
+
+        // Simulate periodic system updates
+        setInterval(() => {
+            const messages = [
+                "ETL job completed successfully",
+                "Data quality check passed",
+                "Backup completed to S3",
+                "API health check - All endpoints responding",
+                "Database optimization completed",
+                "Security scan completed - No threats detected"
+            ];
+            
+            if (Math.random() > 0.7) {
+                const message = messages[Math.floor(Math.random() * messages.length)];
+                addSystemLog(message);
+            }
+        }, 8000);
+    </script>
+</body>
+</html>
